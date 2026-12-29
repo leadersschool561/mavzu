@@ -424,60 +424,68 @@
         <div id="ratingList" class="space-y-1.5 max-h-[54dvh] overflow-y-auto pr-0.5"></div>
       </div>
 
-      <!-- TAB 1: ANALYTICS -->
+      <!-- TAB 1: SIMPLE, CLEAR TEACHER ANALYTICS -->
       <div id="panelTeacherStats" class="space-y-3">
+        <!-- Quick student switcher -->
+        <div class="flex items-center gap-2">
+          <label class="text-[11px] font-bold text-slate-500 shrink-0">Oʻquvchi:</label>
+          <select id="tStudentPick" class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-800 outline-none focus:border-blue-500">
+            <option value="">Joriy holat</option>
+          </select>
+          <button type="button" id="btnOpenMatrix" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm">
+            <i data-lucide="table" class="w-3.5 h-3.5"></i>
+            <span>Jadval</span>
+          </button>
+        </div>
+
+        <!-- 1. Plain 4-metric bar -->
         <div class="grid grid-cols-4 gap-1.5 text-center">
+          <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-2">
+            <div class="text-[10px] font-bold text-indigo-700">Umumiy ball</div>
+            <div id="tNetScore" class="text-sm sm:text-base font-extrabold text-indigo-900">0</div>
+          </div>
           <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2">
-            <div class="text-[10px] font-bold text-emerald-700">+Ball</div>
-            <div id="tPlusScore" class="text-sm font-extrabold text-emerald-800">+0</div>
+            <div class="text-[10px] font-bold text-emerald-700">Toʻgʻri (+)</div>
+            <div id="tPlusScore" class="text-sm sm:text-base font-extrabold text-emerald-800">+0</div>
           </div>
           <div class="rounded-xl bg-rose-50 border border-rose-200 p-2">
-            <div class="text-[10px] font-bold text-rose-700">−Ball</div>
-            <div id="tMinusScore" class="text-sm font-extrabold text-rose-800">−0</div>
-          </div>
-          <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-2">
-            <div class="text-[10px] font-bold text-indigo-700">Umumiy</div>
-            <div id="tNetScore" class="text-sm font-extrabold text-indigo-900">0</div>
+            <div class="text-[10px] font-bold text-rose-700">Jarima (−)</div>
+            <div id="tMinusScore" class="text-sm sm:text-base font-extrabold text-rose-800">−0</div>
           </div>
           <div class="rounded-xl bg-slate-50 border border-slate-200 p-2">
             <div class="text-[10px] font-bold text-slate-600">Aniqlik</div>
-            <div id="tAccuracy" class="text-sm font-extrabold text-slate-900">0%</div>
+            <div id="tAccuracy" class="text-sm sm:text-base font-extrabold text-slate-900">0%</div>
           </div>
         </div>
 
-        <div class="grid grid-cols-4 gap-1.5 text-center">
-          <div class="rounded-lg bg-slate-50 border border-slate-200 px-1 py-1.5">
-            <div class="text-[10px] text-slate-500 font-semibold">Urinish</div>
-            <div id="tActAttempts" class="text-xs font-extrabold text-slate-800">0</div>
-          </div>
-          <div class="rounded-lg bg-amber-50 border border-amber-200 px-1 py-1.5">
-            <div class="text-[10px] text-amber-700 font-semibold">Yordam</div>
-            <div id="tActHints" class="text-xs font-extrabold text-amber-800">0 (−0)</div>
-          </div>
-          <div class="rounded-lg bg-blue-50 border border-blue-200 px-1 py-1.5">
-            <div class="text-[10px] text-blue-700 font-semibold">Yechim</div>
-            <div id="tActSolutions" class="text-xs font-extrabold text-blue-800">0</div>
-          </div>
-          <div class="rounded-lg bg-slate-50 border border-slate-200 px-1 py-1.5">
-            <div class="text-[10px] text-slate-500 font-semibold">Oʻrt. vaqt</div>
-            <div id="tActAvgTime" class="text-xs font-extrabold text-slate-800">0s</div>
-          </div>
-        </div>
+        <!-- 2. Big plain-Uzbek takeaway card -->
+        <div id="tSummaryAlert" class="rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold border leading-snug"></div>
 
-        <div id="tSummaryAlert" class="rounded-xl px-3 py-2 text-xs font-medium border"></div>
-
+        <!-- 3. Traffic-light Topic Mastery (🔴 Qiynalmoqda / 🟡 Oʻrtacha / 🟢 Yaxshi) -->
         <div class="space-y-1.5">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Ishlangan mavzular tahlili</div>
-          <div id="tTopicList" class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5"></div>
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
+            <span>Qaysi mavzudan qiynalyapti?</span>
+            <span class="font-normal">🔴&lt;70% · 🟡70–84% · 🟢85%+</span>
+          </div>
+          <div id="tTopicList" class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5"></div>
         </div>
 
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Barcha harakatlar tarixi</div>
+        <!-- 4. Compact activity summary strip -->
+        <div class="grid grid-cols-4 gap-1 text-center text-[10px] bg-slate-50 rounded-xl p-1.5 border border-slate-200">
+          <div><span class="text-slate-500 block">Urinish</span><b id="tActAttempts" class="text-slate-800 text-xs">0</b></div>
+          <div><span class="text-amber-700 block">Yordam</span><b id="tActHints" class="text-amber-800 text-xs">0</b></div>
+          <div><span class="text-blue-700 block">Yechim</span><b id="tActSolutions" class="text-blue-800 text-xs">0</b></div>
+          <div><span class="text-slate-500 block">Oʻrt. vaqt</span><b id="tActAvgTime" class="text-slate-800 text-xs">0s</b></div>
+        </div>
+
+        <!-- 5. Collapsible full activity log (keeps UI clean!) -->
+        <details class="rounded-xl border border-slate-200 bg-slate-50/70">
+          <summary class="cursor-pointer px-3 py-2 text-xs font-extrabold text-slate-700 flex items-center justify-between select-none">
+            <span>Barcha harakatlar tarixini koʻrish</span>
             <span id="tLogCount" class="text-[10px] font-bold text-slate-400">0 ta</span>
-          </div>
-          <div id="tActivityLog" class="space-y-1 max-h-36 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/70 p-2"></div>
-        </div>
+          </summary>
+          <div id="tActivityLog" class="space-y-1 max-h-40 overflow-y-auto p-2 pt-0"></div>
+        </details>
 
         <div class="flex gap-2">
           <button id="btnCopyReport" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition shadow-sm flex items-center justify-center gap-1.5">
@@ -620,6 +628,42 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: STUDENTS × TOPICS MASTERY TABLE (ADMIN) ==================== -->
+  <div id="modalMatrix" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full p-4 sm:p-5 shadow-2xl space-y-3 max-h-[90dvh] flex flex-col fade-in">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="table" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Oʻquvchilar × Mavzular jadvali</h3>
+            <div class="text-[10px] sm:text-[11px] text-slate-500">Har bir oʻquvchining oʻzlashtirish foizi</div>
+          </div>
+        </div>
+        <button type="button" id="btnCloseMatrix" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Filter by Block -->
+      <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <select id="matrixBlockSel" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 outline-none focus:border-blue-500">
+          <option value="worked">Faqat ishlangan mavzular</option>
+          <option value="all">Barcha 52 mavzu</option>
+        </select>
+        <div class="flex items-center gap-2 text-[10px] font-bold">
+          <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">&lt;70% Qiynalmoqda</span>
+          <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">70–84%</span>
+          <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">85%+ Yaxshi</span>
+        </div>
+      </div>
+
+      <!-- Scrollable Table Container -->
+      <div id="matrixTableWrap" class="flex-1 overflow-auto rounded-xl border border-slate-200 bg-slate-50/40"></div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: LOGIN (STUDENT / ADMIN) ==================== -->
   <div id="modalLogin" class="fixed inset-0 z-[60] bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 fade-in">
@@ -627,7 +671,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-md">
           <i data-lucide="graduation-cap" class="w-6 h-6"></i>
         </div>
-        <h2 class="text-xl font-extrabold text-slate-900">Prezident Maktabi</h2>
+        <h2 class="text-xl font-extrabold text-slate-900 tracking-wide">LEADERS SCHOOL</h2>
         <p class="text-xs text-slate-500">Kirish uchun login va parolingizni kiriting</p>
       </div>
 
@@ -3955,35 +3999,67 @@
       document.getElementById('tActSolutions').textContent = state.solutionViews;
       document.getElementById('tActAvgTime').textContent = (totalAns > 0 ? Math.round(state.totalTimeSec / totalAns) : 0) + 's';
 
-      worked.sort((a, b) => (b.ts.totalWrong - a.ts.totalWrong) || (a.acc - b.acc));
+      // Populate quick student switcher dropdown
+      const pickEl = document.getElementById('tStudentPick');
+      if (pickEl) {
+        const stuList = state.students || [];
+        pickEl.innerHTML = `<option value="">Joriy holat</option>` +
+          stuList.map(st => `<option value="${st.login}">${st.name || st.login} (${st.login})</option>`).join('');
+      }
+
+      // Sort: struggling (lowest accuracy / most mistakes) ALWAYS at the top!
+      worked.sort((a, b) => (a.acc - b.acc) || (b.ts.totalWrong - a.ts.totalWrong));
+      const hardTopics = worked.filter(r => r.acc < 70);
+      const midTopics = worked.filter(r => r.acc >= 70 && r.acc < 85);
+      const goodTopics = worked.filter(r => r.acc >= 85);
+
       const alertEl = document.getElementById('tSummaryAlert');
       if (worked.length === 0) {
-        alertEl.className = 'rounded-xl px-3 py-2 text-xs font-medium border bg-slate-50 border-slate-200 text-slate-600';
-        alertEl.textContent = 'Hali mashqlar boshlanmagan. Oʻquvchi ishlagach, qiynalayotgan mavzular bu yerda koʻrinadi.';
-      } else if (worked[0].ts.totalWrong > 0) {
-        alertEl.className = 'rounded-xl px-3 py-2 text-xs font-semibold border bg-rose-50 border-rose-200 text-rose-800';
-        alertEl.textContent = `Eng koʻp qiynalayotgan mavzu: ${worked[0].t.num}. ${worked[0].t.title} (${worked[0].ts.totalWrong} ta xato, aniqlik ${worked[0].acc}%).`;
+        alertEl.className = 'rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium border bg-slate-50 border-slate-200 text-slate-600';
+        alertEl.textContent = 'Hali mashqlar ishlanmagan. Oʻquvchi yechishni boshlagach, qaysi mavzudan qiynalayotgani bu yerda darhol koʻrinadi.';
+      } else if (hardTopics.length > 0) {
+        alertEl.className = 'rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold border bg-rose-50 border-rose-200 text-rose-900';
+        alertEl.innerHTML = `🔴 <b>Tavsiya:</b> avval <b>${hardTopics[0].t.num}. ${hardTopics[0].t.title}</b> mavzusini takrorlang (${hardTopics[0].ts.totalWrong} ta xato, aniqlik ${hardTopics[0].acc}%).`;
+      } else if (midTopics.length > 0) {
+        alertEl.className = 'rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold border bg-amber-50 border-amber-200 text-amber-900';
+        alertEl.innerHTML = `🟡 Yaxshi ketyapti! <b>${midTopics[0].t.num}. ${midTopics[0].t.title}</b> mavzusida yana ozroq mashq foydali boʻladi (${midTopics[0].acc}%).`;
       } else {
-        alertEl.className = 'rounded-xl px-3 py-2 text-xs font-semibold border bg-emerald-50 border-emerald-200 text-emerald-800';
-        alertEl.textContent = 'Ajoyib! Hozircha barcha ishlangan mavzularda xatosiz natija.';
+        alertEl.className = 'rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold border bg-emerald-50 border-emerald-200 text-emerald-900';
+        alertEl.innerHTML = `🟢 Ajoyib natija! Oʻquvchi barcha ishlangan ${worked.length} ta mavzuni yaxshi oʻzlashtirmoqda (85%+).`;
       }
+
+      const renderGroup = (title, items, barCls, cardCls, labelCls) => {
+        if (!items.length) return '';
+        return `
+          <div class="space-y-1">
+            <div class="text-[11px] font-extrabold ${labelCls}">${title} (${items.length})</div>
+            ${items.map(r => `
+              <div class="rounded-xl border ${cardCls} p-2.5 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-extrabold text-slate-900 truncate">${r.t.num}. ${r.t.title}</span>
+                  <span class="font-extrabold ${labelCls} shrink-0">${r.acc}%</span>
+                </div>
+                <div class="w-full h-2 bg-white/80 rounded-full overflow-hidden border border-black/5">
+                  <div class="h-full rounded-full ${barCls}" style="width: ${r.acc}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-600">
+                  <span>Toʻgʻri: <b>${r.ts.totalCorrect}</b> · Xato: <b class="text-rose-600">${r.ts.totalWrong}</b></span>
+                  <span>${r.topWeak.length ? `<span class="text-rose-700 font-semibold">${r.topWeak[0]}</span>` : 'Xatosiz ✓'}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      };
 
       const listEl = document.getElementById('tTopicList');
       listEl.innerHTML = worked.length === 0
-        ? `<div class="text-[11px] text-slate-400 text-center py-2">Ishlangan mavzular yoʻq</div>`
-        : worked.map(r => `
-          <div class="rounded-xl border border-slate-200 p-2 bg-slate-50/70 space-y-1 text-[11px]">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-extrabold text-slate-900 truncate">${r.t.num}. ${r.t.title}</span>
-              <span class="px-1.5 py-0.5 rounded-full font-bold text-[10px] shrink-0 ${r.acc < 65 ? 'bg-rose-100 text-rose-700' : r.acc < 85 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}">${r.acc}%</span>
-            </div>
-            <div class="flex justify-between text-slate-600">
-              <span>✓${r.ts.totalCorrect} · ✗${r.ts.totalWrong}</span>
-              <span><b class="text-emerald-700">+${r.ts.plusScore}</b> / <b class="text-rose-600">−${r.ts.minusScore}</b></span>
-            </div>
-            ${r.topWeak.length ? `<div class="text-[10px] text-rose-700">Qiynalgan: ${r.topWeak.join(', ')}</div>` : ''}
-          </div>
-        `).join('');
+        ? `<div class="text-xs text-slate-400 text-center py-3">Ishlangan mavzular yoʻq</div>`
+        : (
+          renderGroup('🔴 Qiynalmoqda — takrorlash kerak', hardTopics, 'bg-rose-500', 'bg-rose-50/70 border-rose-200', 'text-rose-700') +
+          renderGroup('🟡 Oʻrtacha — mustahkamlash kerak', midTopics, 'bg-amber-500', 'bg-amber-50/60 border-amber-200', 'text-amber-700') +
+          renderGroup('🟢 Yaxshi oʻzlashtirilgan', goodTopics, 'bg-emerald-500', 'bg-emerald-50/60 border-emerald-200', 'text-emerald-700')
+        );
 
       document.getElementById('tLogCount').textContent = `${state.activityLog.length} ta`;
       const logEl = document.getElementById('tActivityLog');
@@ -4205,7 +4281,123 @@
     document.getElementById('btnOpenTeacher').addEventListener('click', () => openTeacherModal());
     document.getElementById('btnCloseTeacher').addEventListener('click', () => document.getElementById('modalTeacher').classList.add('hidden'));
     document.getElementById('btnTeacherDone').addEventListener('click', () => document.getElementById('modalTeacher').classList.add('hidden'));
+    let matrixCloudRaw = null;
+
+    function populateMatrixBlockSelect() {
+      const sel = document.getElementById('matrixBlockSel');
+      if (!sel) return;
+      sel.innerHTML = `<option value="worked">Faqat ishlangan mavzular</option><option value="all">Barcha 52 mavzu</option>` +
+        BLOCKS.map(b => `<option value="b${b.id}">${b.title}</option>`).join('');
+    }
+
+    async function openMatrixModal() {
+      if (!isAdminUser()) return;
+      populateMatrixBlockSelect();
+      document.getElementById('modalMatrix').classList.remove('hidden');
+      const wrap = document.getElementById('matrixTableWrap');
+      wrap.innerHTML = `<div class="text-xs text-slate-400 text-center py-8">Jadval yuklanmoqda...</div>`;
+      if (window.lucide) lucide.createIcons();
+      try {
+        const res = await fetch(`${FIREBASE_BASE}/progress.json`);
+        matrixCloudRaw = res.ok ? await res.json() : null;
+      } catch (e) {
+        matrixCloudRaw = null;
+      }
+      renderMatrixTable();
+    }
+
+    function renderMatrixTable() {
+      const wrap = document.getElementById('matrixTableWrap');
+      const filter = document.getElementById('matrixBlockSel').value || 'worked';
+
+      // Build students rows from Firebase
+      const students = [];
+      if (matrixCloudRaw && typeof matrixCloudRaw === 'object') {
+        Object.values(matrixCloudRaw).forEach(d => {
+          if (d && d.login) students.push(d);
+        });
+      }
+      if (!students.length) {
+        wrap.innerHTML = `<div class="text-xs text-slate-500 text-center py-8">Hozircha bulutda oʻquvchilar natijalari yoʻq.</div>`;
+        return;
+      }
+      students.sort((a, b) => ((b.plusScore || 0) - (b.minusScore || 0)) - ((a.plusScore || 0) - (a.minusScore || 0)));
+
+      // Determine visible topic columns
+      let cols = TOPICS;
+      if (filter === 'worked') {
+        cols = TOPICS.filter(t => students.some(st => st.topics && st.topics[t.id] && (st.topics[t.id].totalAnswered || 0) > 0));
+        if (!cols.length) cols = TOPICS.slice(0, 6);
+      } else if (filter.startsWith('b')) {
+        const bId = Number(filter.slice(1));
+        cols = TOPICS.filter(t => t.block === bId);
+      }
+
+      const thead = `
+        <thead class="bg-slate-100 sticky top-0 z-10">
+          <tr>
+            <th class="sticky left-0 z-20 bg-slate-100 text-left px-2.5 py-2 text-[11px] font-extrabold text-slate-700 border-b border-r border-slate-200 min-w-[125px]">Oʻquvchi</th>
+            <th class="px-2 py-2 text-[10px] font-extrabold text-indigo-700 border-b border-slate-200 text-center whitespace-nowrap">Ball</th>
+            ${cols.map(t => `<th class="px-1.5 py-2 text-[10px] font-bold text-slate-600 border-b border-slate-200 text-center whitespace-nowrap" title="${t.num}. ${t.title}">${t.num}-m</th>`).join('')}
+          </tr>
+        </thead>
+      `;
+
+      const tbody = `
+        <tbody class="divide-y divide-slate-100 bg-white">
+          ${students.map(st => {
+            const net = (st.plusScore || 0) - (st.minusScore || 0);
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="sticky left-0 z-10 bg-white px-2.5 py-2 text-xs font-extrabold text-slate-900 border-r border-slate-200 whitespace-nowrap">
+                  <button type="button" data-mx-stu="${st.login}" class="text-left hover:text-blue-700 hover:underline truncate max-w-[120px] block">${st.name || st.login}</button>
+                </td>
+                <td class="px-2 py-2 text-center text-[11px] font-extrabold text-indigo-700 whitespace-nowrap">${net}</td>
+                ${cols.map(t => {
+                  const ts = st.topics && st.topics[t.id];
+                  if (!ts || !(ts.totalAnswered > 0)) {
+                    return `<td class="px-1.5 py-2 text-center text-[10px] text-slate-300">—</td>`;
+                  }
+                  const acc = Math.round(((ts.totalCorrect || 0) / ts.totalAnswered) * 100);
+                  const cls = acc < 70
+                    ? 'bg-rose-100 text-rose-800'
+                    : acc < 85
+                      ? 'bg-amber-100 text-amber-800'
+                      : 'bg-emerald-100 text-emerald-800';
+                  return `<td class="px-1.5 py-2 text-center whitespace-nowrap" title="${t.num}. ${t.title} — Toʻgʻri: ${ts.totalCorrect || 0}, Xato: ${ts.totalWrong || 0}"><span class="inline-block min-w-[34px] px-1 py-0.5 rounded font-extrabold text-[10px] ${cls}">${acc}%</span></td>`;
+                }).join('')}
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      `;
+
+      wrap.innerHTML = `<table class="w-full border-collapse">${thead}${tbody}</table>`;
+      wrap.querySelectorAll('button[data-mx-stu]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const l = btn.dataset.mxStu;
+          document.getElementById('modalMatrix').classList.add('hidden');
+          await loadStudentProgress(l);
+          openTeacherModal('stats');
+          document.getElementById('tStudentPick').value = l;
+          showToast(`${l} tahlili ochildi`);
+        });
+      });
+    }
+
+    document.getElementById('btnOpenMatrix').addEventListener('click', openMatrixModal);
+    document.getElementById('btnCloseMatrix').addEventListener('click', () => document.getElementById('modalMatrix').classList.add('hidden'));
+    document.getElementById('matrixBlockSel').addEventListener('change', renderMatrixTable);
+
     document.getElementById('btnCopyReport').addEventListener('click', copyTeacherReport);
+    document.getElementById('tStudentPick').addEventListener('change', async (e) => {
+      const login = e.target.value;
+      if (!login) return;
+      await loadStudentProgress(login);
+      openTeacherModal('stats');
+      document.getElementById('tStudentPick').value = login;
+      showToast(`${login} tahlili yuklandi`);
+    });
     document.getElementById('tabTeacherRating').addEventListener('click', () => switchTeacherTab('rating'));
     document.getElementById('tabTeacherStats').addEventListener('click', () => switchTeacherTab('stats'));
     document.getElementById('btnRefreshRating').addEventListener('click', loadAndRenderLeaderboard);
