@@ -580,15 +580,36 @@
             </div>
             <span id="studentsCountBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">0 ta</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
             <input id="stuNameInp" type="text" placeholder="Ism familiya" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold outline-none focus:border-emerald-500" />
-            <input id="stuLoginInp" type="text" placeholder="Login (mas. ali)" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold outline-none focus:border-emerald-500" />
+            <select id="stuClassInp" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-800 outline-none focus:border-emerald-500">
+              <option value="4SP">4SP sinf</option>
+              <option value="4A">4A sinf</option>
+              <option value="4B">4B sinf</option>
+            </select>
+            <input id="stuLoginInp" type="text" placeholder="Login" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold outline-none focus:border-emerald-500" />
             <input id="stuPassInp" type="text" placeholder="Parol" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold outline-none focus:border-emerald-500" />
           </div>
           <button type="button" id="btnAddStudent" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
             + Oʻquvchini qoʻshish va bulutga saqlash
           </button>
           <div id="adminStudentsList" class="space-y-1 max-h-32 overflow-y-auto"></div>
+        </div>
+
+        <!-- ADMIN PASSWORD CHANGE CARD -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+          <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+            <i data-lucide="key-round" class="w-4 h-4 text-slate-600"></i>
+            <span>Admin parolini oʻzgartirish</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+            <input id="admOldPass" type="password" placeholder="Hozirgi parol" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold outline-none focus:border-blue-500" />
+            <input id="admNewPass" type="password" placeholder="Yangi parol" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold outline-none focus:border-blue-500" />
+            <input id="admConfirmPass" type="password" placeholder="Qayta kiriting" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold outline-none focus:border-blue-500" />
+          </div>
+          <button type="button" id="btnChangeAdminPass" class="w-full py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+            Admin parolini saqlash
+          </button>
         </div>
 
         <div class="space-y-1">
@@ -2872,7 +2893,71 @@
     const FIREBASE_BASE = 'https://maktab-matematika-default-rtdb.firebaseio.com';
     const DEFAULT_CLOUD_URL = FIREBASE_BASE + '/tests.json';
     const STUDENTS_CLOUD_URL = FIREBASE_BASE + '/students.json';
-    const ADMIN_CREDENTIALS = { login: 'admin', pass: 'admin123' };
+    const ADMIN_SETTINGS_URL = FIREBASE_BASE + '/settings/admin.json';
+    const DEFAULT_ADMIN_PASS = 'admin123';
+    const ADMIN_CREDENTIALS = { login: 'admin', pass: DEFAULT_ADMIN_PASS };
+    const PRELOADED_STUDENTS = [
+      { name: 'Solijonov Mirziyod', login: 'solijonov', pass: 'S123', className: '4SP' },
+      { name: 'Gʻulomjonova Maʼsumaxon', login: 'gulomjonova', pass: 'G123', className: '4SP' },
+      { name: 'Isroilov Abrorbek', login: 'isroilov', pass: 'I123', className: '4SP' },
+      { name: 'Bekjonov Mavlonbek', login: 'bekjonov', pass: 'B123', className: '4SP' },
+      { name: 'Ismoiljonov Begzodbek', login: 'ismoiljonov', pass: 'I123', className: '4SP' },
+      { name: 'Dilmurodov Solijon', login: 'dilmurodov', pass: 'D123', className: '4SP' },
+      { name: 'Maxmudov Ergashali', login: 'maxmudov', pass: 'M123', className: '4SP' },
+      { name: 'Boqijonov Muhammadxoliq', login: 'boqijonov', pass: 'B123', className: '4SP' },
+      { name: 'Raimjonov Muhammadyosir', login: 'raimjonov', pass: 'R123', className: '4SP' },
+      { name: 'Baxtiyorova Shoxuzar', login: 'baxtiyorova', pass: 'B123', className: '4SP' },
+      { name: 'Ilxomjonov Ikromjon', login: 'ilxomjonov', pass: 'I123', className: '4SP' },
+      { name: 'Furqatov Muhammadazim', login: 'furqatov', pass: 'F123', className: '4SP' },
+      { name: 'Jamoldinov Nurbek', login: 'jamoldinov', pass: 'J123', className: '4SP' },
+      { name: 'Sayfutdinova Xalimaxon', login: 'sayfutdinova', pass: 'S123', className: '4SP' },
+      { name: 'Murodiljonova Nodirabegim', login: 'murodiljonova', pass: 'M123', className: '4SP' },
+      { name: 'Mamasoliyev Shoxjaxon', login: 'mamasoliyev', pass: 'M123', className: '4SP' },
+      { name: 'Umarov Sayfullo', login: 'umarov', pass: 'U123', className: '4SP' },
+      { name: 'Poʻlatov Iminjon', login: 'polatov', pass: 'P123', className: '4SP' },
+      { name: 'Nematullayev Farxodbek', login: 'nematullayev', pass: 'N123', className: '4SP' },
+      { name: 'Muhitdinov Muxsinbek', login: 'muhitdinov', pass: 'M123', className: '4SP' },
+      { name: 'Toʻxtasinova Ruxsora', login: 'toxtasinova', pass: 'T123', className: '4SP' },
+      // 4A sinf (17 nafar)
+      { name: 'Azimova Charos', login: 'azimova', pass: 'A123', className: '4A' },
+      { name: 'Karimjonova Odinaxon', login: 'karimjonova', pass: 'K123', className: '4A' },
+      { name: 'Baxtiyorov Jamoldin', login: 'baxtiyorov', pass: 'B123', className: '4A' },
+      { name: 'Nurmatov Bobosher', login: 'nurmatov', pass: 'N123', className: '4A' },
+      { name: 'Miraxmadov Mirjalol', login: 'miraxmadov', pass: 'M123', className: '4A' },
+      { name: 'Gʻayrataliyeva Muxlisaxon', login: 'gayrataliyeva', pass: 'G123', className: '4A' },
+      { name: 'Shuxratov Xushnudbek', login: 'shuxratov', pass: 'S123', className: '4A' },
+      { name: 'Xusanova Shodiyona', login: 'xusanova', pass: 'X123', className: '4A' },
+      { name: 'Isroilova Durdonaxon', login: 'isroilova', pass: 'I123', className: '4A' },
+      { name: 'Daminjonov Daminjon', login: 'daminjonov', pass: 'D123', className: '4A' },
+      { name: 'Ilxomjonov Muhammadaziz', login: 'ilxomjonov_m', pass: 'I123', className: '4A' },
+      { name: 'Baxtiyorjonova Dilzoda', login: 'baxtiyorjonova', pass: 'B123', className: '4A' },
+      { name: 'Murodjonov Sardorbek', login: 'murodjonov', pass: 'M123', className: '4A' },
+      { name: 'Valijonov Firdavs', login: 'valijonov', pass: 'V123', className: '4A' },
+      { name: 'Abdumutalov Ismatulloh', login: 'abdumutalov', pass: 'A123', className: '4A' },
+      { name: 'Ravshanbekov Muhammadali', login: 'ravshanbekov', pass: 'R123', className: '4A' },
+      { name: 'Faxriddinov Jasurbek', login: 'faxriddinov', pass: 'F123', className: '4A' },
+      // 4B sinf (20 nafar)
+      { name: 'Nuraliyev Feruzbek', login: 'nuraliyev', pass: 'N123', className: '4B' },
+      { name: 'Ibrohimova Mumtozabegim', login: 'ibrohimova', pass: 'I123', className: '4B' },
+      { name: 'Abdurasulova Gulirano', login: 'abdurasulova', pass: 'A123', className: '4B' },
+      { name: 'Obobakirov Imronbek', login: 'obobakirov', pass: 'O123', className: '4B' },
+      { name: 'Shuxratova Zarshedaxon', login: 'shuxratova', pass: 'S123', className: '4B' },
+      { name: 'Murodov Mirziyo', login: 'murodov', pass: 'M123', className: '4B' },
+      { name: 'Nasriddinova Malikaxon', login: 'nasriddinova', pass: 'N123', className: '4B' },
+      { name: 'Rahmatova Diyora', login: 'rahmatova', pass: 'R123', className: '4B' },
+      { name: 'Qahramonov Behruzbek', login: 'qahramonov', pass: 'Q123', className: '4B' },
+      { name: 'Yusupova Muslimaxon', login: 'yusupova', pass: 'Y123', className: '4B' },
+      { name: 'Abdusalimova Xafiza', login: 'abdusalimova', pass: 'A123', className: '4B' },
+      { name: 'Roʻzimuhammedova Dildora', login: 'rozimuhammedova', pass: 'R123', className: '4B' },
+      { name: 'Shuxratjonova Muslimaxon', login: 'shuxratjonova', pass: 'S123', className: '4B' },
+      { name: 'Zoirjonov Shoxruzbek', login: 'zoirjonov', pass: 'Z123', className: '4B' },
+      { name: 'Nabiyev Javohir', login: 'nabiyev', pass: 'N123', className: '4B' },
+      { name: 'Karimberdiyeva Solixabonu', login: 'karimberdiyeva', pass: 'K123', className: '4B' },
+      { name: 'Xomidov Behruzbek', login: 'xomidov', pass: 'X123', className: '4B' },
+      { name: 'Shermahamadov Hosilbek', login: 'shermahamadov', pass: 'S123', className: '4B' },
+      { name: 'Karimov Muhammadamin', login: 'karimov', pass: 'K123', className: '4B' },
+      { name: 'Zokirova Oyshabonu', login: 'zokirova', pass: 'Z123', className: '4B' }
+    ];
     const AUTH_KEY = 'pm_math_auth_user_v1';
     const SCORE_RULES = { plus: { 1: 10, 2: 15, 3: 20 }, minus: { 1: 5, 2: 7, 3: 10 }, hint: 3 };
 
@@ -2902,7 +2987,7 @@
       return {
         soundOn: true, activeBlock: 1, streak: 0, bestStreak: 0,
         plusScore: 0, minusScore: 0, hintCount: 0, solutionViews: 0, totalTimeSec: 0,
-        activityLog: [], customQuestions: [], students: [], cloudUrl: DEFAULT_CLOUD_URL,
+        activityLog: [], customQuestions: [], students: PRELOADED_STUDENTS.slice(), adminPass: DEFAULT_ADMIN_PASS, cloudUrl: DEFAULT_CLOUD_URL,
         topics
       };
     }
@@ -2916,6 +3001,7 @@
         const base = defaultState();
         const merged = { ...base, ...p, topics: { ...base.topics } };
         if (!merged.cloudUrl) merged.cloudUrl = DEFAULT_CLOUD_URL;
+        merged.students = mergeStudentsByLogin(p.students, []);
         TOPICS.forEach(t => {
           merged.topics[t.id] = { ...defaultTopicState(), ...(p.topics[t.id] || {}) };
         });
@@ -2939,18 +3025,64 @@
       return String(login || '').toLowerCase().trim().replace(/[^a-z0-9_-]/g, '_');
     }
 
+    async function fetchAdminPassFromCloud() {
+      try {
+        const res = await fetch(ADMIN_SETTINGS_URL);
+        if (!res.ok) return state.adminPass || DEFAULT_ADMIN_PASS;
+        const d = await res.json();
+        if (d && typeof d.pass === 'string' && d.pass.length >= 4) {
+          state.adminPass = d.pass;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          return d.pass;
+        }
+      } catch (e) {}
+      return state.adminPass || DEFAULT_ADMIN_PASS;
+    }
+
+    async function saveAdminPassToCloud(newPass) {
+      try {
+        await fetch(ADMIN_SETTINGS_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ login: 'admin', pass: newPass, updatedAt: new Date().toISOString() })
+        });
+      } catch (e) {}
+    }
+
     async function fetchStudentsFromCloud() {
       try {
         const res = await fetch(STUDENTS_CLOUD_URL);
         if (!res.ok) return state.students || [];
         const data = await res.json();
         const arr = Array.isArray(data) ? data : (data ? Object.values(data) : []);
-        state.students = arr.filter(x => x && x.login && x.pass);
+        state.students = mergeStudentsByLogin(state.students, arr.filter(x => x && x.login && x.pass));
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         return state.students;
       } catch (e) {
         return state.students || [];
       }
+    }
+
+    async function deleteStudentCompletely(login) {
+      const key = safeKey(login);
+      state.students = (state.students || []).filter(x => String(x.login).toLowerCase() !== String(login).toLowerCase());
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try {
+        await fetch(`${FIREBASE_BASE}/progress/${key}.json`, { method: 'DELETE' });
+      } catch (e) {}
+      await saveStudentsToCloud();
+      cachedAllProgress = cachedAllProgress.filter(r => String(r.login).toLowerCase() !== String(login).toLowerCase());
+    }
+
+    async function cleanupDemoLoginsIfAdmin() {
+      if (!isAdminUser()) return;
+      const demo = ['1111', '2222'];
+      for (const l of demo) {
+        try { await fetch(`${FIREBASE_BASE}/progress/${l}.json`, { method: 'DELETE' }); } catch (e) {}
+      }
+      state.students = (state.students || []).filter(x => !demo.includes(String(x.login)));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      await saveStudentsToCloud();
     }
 
     async function saveStudentsToCloud() {
@@ -2970,6 +3102,7 @@
         const payload = {
           login,
           name: currentUser && currentUser.name ? currentUser.name : login,
+          className: currentUser && currentUser.className ? currentUser.className : '', 
           updatedAt: new Date().toISOString(),
           plusScore: state.plusScore,
           minusScore: state.minusScore,
@@ -3818,7 +3951,7 @@
         const rows = [];
         if (raw && typeof raw === 'object') {
           Object.values(raw).forEach(d => {
-            if (!d || !d.login) return;
+            if (!d || !d.login || d.login === '1111' || d.login === '2222') return;
             let ans = 0, corr = 0, wrong = 0, masterySum = 0;
             if (d.topics) {
               TOPICS.forEach(t => {
@@ -3914,6 +4047,7 @@
               <div class="flex items-center gap-1 shrink-0">
                 <span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 font-extrabold text-[11px]">${r.net} ball</span>
                 <button type="button" data-open-stu="${r.login}" class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold">Batafsil</button>
+                <button type="button" data-del-rank="${r.login}" class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-[10px] font-bold" title="Oʻquvchini oʻchirish">✕</button>
               </div>
             </div>
             <div class="grid grid-cols-5 gap-1 text-center text-[10px]">
@@ -3938,6 +4072,14 @@
             await loadStudentProgress(btn.dataset.openStu);
             openTeacherModal('stats');
             showToast(`${btn.dataset.openStu} maʼlumotlari ochildi`);
+          });
+        });
+        listEl.querySelectorAll('button[data-del-rank]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const l = btn.dataset.delRank;
+            await deleteStudentCompletely(l);
+            renderLeaderboardRows();
+            showToast(`${l} oʻchirildi`);
           });
         });
       }
@@ -4004,7 +4146,7 @@
       if (pickEl) {
         const stuList = state.students || [];
         pickEl.innerHTML = `<option value="">Joriy holat</option>` +
-          stuList.map(st => `<option value="${st.login}">${st.name || st.login} (${st.login})</option>`).join('');
+          stuList.map(st => `<option value="${st.login}">${st.className ? '[' + st.className + '] ' : ''}${st.name || st.login} (${st.login})</option>`).join('');
       }
 
       // Sort: struggling (lowest accuracy / most mistakes) ALWAYS at the top!
@@ -4177,7 +4319,10 @@
       wrap.innerHTML = list.map(st => `
         <div class="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-[11px]">
           <div class="min-w-0 flex-1">
-            <div class="font-extrabold text-slate-900 truncate">${st.name || st.login}</div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-slate-900 truncate">${st.name || st.login}</span>
+              ${st.className ? `<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 text-[9px] font-extrabold shrink-0">${st.className}</span>` : ''}
+            </div>
             <div class="text-[10px] text-slate-500 font-mono">Login: <b>${st.login}</b> · Parol: <b>${st.pass}</b></div>
           </div>
           <div class="flex items-center gap-1 shrink-0">
@@ -4190,11 +4335,9 @@
       wrap.querySelectorAll('button[data-del-stu]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const l = btn.dataset.delStu;
-          state.students = (state.students || []).filter(x => x.login !== l);
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-          await saveStudentsToCloud();
+          await deleteStudentCompletely(l);
           renderStudentsAdminList();
-          showToast('Oʻquvchi oʻchirildi');
+          showToast('Oʻquvchi va natijalari oʻchirildi');
         });
       });
 
@@ -4450,6 +4593,14 @@
       showToast('Namuna yuklandi!');
     });
 
+    function mergeStudentsByLogin(existingArr, incomingArr) {
+      const map = new Map();
+      PRELOADED_STUDENTS.forEach(st => map.set(st.login, { ...st }));
+      (existingArr || []).forEach(st => { if (st && st.login) map.set(String(st.login).toLowerCase(), { ...map.get(String(st.login).toLowerCase()), ...st }); });
+      (incomingArr || []).forEach(st => { if (st && st.login) map.set(String(st.login).toLowerCase(), { ...map.get(String(st.login).toLowerCase()), ...st }); });
+      return Array.from(map.values());
+    }
+
     function mergeQuestionsById(existingArr, incomingArr) {
       const map = new Map();
       (existingArr || []).forEach(q => { if (q && q.id) map.set(String(q.id), q); });
@@ -4647,14 +4798,23 @@
         return;
       }
 
-      // Admin shortcut
-      if (login === ADMIN_CREDENTIALS.login && pass === ADMIN_CREDENTIALS.pass) {
-        currentUser = { role: 'admin', login: 'admin', name: 'Admin' };
-        try { localStorage.setItem(AUTH_KEY, JSON.stringify(currentUser)); } catch (e) {}
-        document.getElementById('modalLogin').classList.add('hidden');
-        applyUserUI();
-        renderDashboard();
-        showToast('Admin sifatida kirdingiz!');
+      // Admin login (checks cloud-synced password first)
+      if (login === ADMIN_CREDENTIALS.login) {
+        lbl.textContent = 'Tekshirilmoqda...';
+        const currentAdminPass = await fetchAdminPassFromCloud();
+        lbl.textContent = 'Kirish';
+        if (pass === currentAdminPass) {
+          currentUser = { role: 'admin', login: 'admin', name: 'Admin' };
+          try { localStorage.setItem(AUTH_KEY, JSON.stringify(currentUser)); } catch (e) {}
+          document.getElementById('modalLogin').classList.add('hidden');
+          applyUserUI();
+          renderDashboard();
+          fetchStudentsFromCloud().then(() => cleanupDemoLoginsIfAdmin());
+          showToast('Admin sifatida kirdingiz!');
+          return;
+        }
+        errEl.textContent = 'Admin paroli notoʻgʻri!';
+        errEl.classList.remove('hidden');
         return;
       }
 
@@ -4669,7 +4829,7 @@
         return;
       }
 
-      currentUser = { role: 'student', login: found.login, name: found.name || found.login };
+      currentUser = { role: 'student', login: found.login, name: found.name || found.login, className: found.className || '' };
       try { localStorage.setItem(AUTH_KEY, JSON.stringify(currentUser)); } catch (e) {}
       await loadStudentProgress(found.login);
       document.getElementById('modalLogin').classList.add('hidden');
@@ -4692,14 +4852,34 @@
       switchView('dashboard');
     });
 
+    document.getElementById('btnChangeAdminPass').addEventListener('click', async () => {
+      if (!isAdminUser()) return;
+      const oldP = document.getElementById('admOldPass').value.trim();
+      const newP = document.getElementById('admNewPass').value.trim();
+      const confP = document.getElementById('admConfirmPass').value.trim();
+      const curPass = await fetchAdminPassFromCloud();
+      if (!oldP || !newP || !confP) { showToast('Barcha maydonlarni toʻldiring!'); return; }
+      if (oldP !== curPass) { showToast('Hozirgi parol notoʻgʻri!'); return; }
+      if (newP.length < 4) { showToast('Yangi parol kamida 4 ta belgidan iborat boʻlsin!'); return; }
+      if (newP !== confP) { showToast('Yangi parollar mos kelmadi!'); return; }
+      state.adminPass = newP;
+      saveState();
+      await saveAdminPassToCloud(newP);
+      document.getElementById('admOldPass').value = '';
+      document.getElementById('admNewPass').value = '';
+      document.getElementById('admConfirmPass').value = '';
+      showToast('Admin paroli muvaffaqiyatli oʻzgartirildi!');
+    });
+
     document.getElementById('btnAddStudent').addEventListener('click', async () => {
       const name = document.getElementById('stuNameInp').value.trim();
+      const className = document.getElementById('stuClassInp').value || '4SP';
       const login = document.getElementById('stuLoginInp').value.trim().toLowerCase();
       const pass = document.getElementById('stuPassInp').value.trim();
       if (!login || !pass) { showToast('Login va parolni kiriting!'); return; }
       if (!state.students) state.students = [];
       const existsIdx = state.students.findIndex(x => String(x.login).toLowerCase() === login);
-      const record = { name: name || login, login, pass, createdAt: new Date().toISOString() };
+      const record = { name: name || login, className, login, pass, createdAt: new Date().toISOString() };
       if (existsIdx >= 0) state.students[existsIdx] = record;
       else state.students.unshift(record);
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
