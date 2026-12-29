@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Prezident Maktabi — Matematika (52 mavzu · 10 400 savol)</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>LEADERS SCHOOL — Matematika</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -34,6 +37,40 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body.protect-active {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    body.protect-active input, body.protect-active textarea, body.protect-active select {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    #antiShotWatermark {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      overflow: hidden;
+      opacity: 0.065;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      align-items: center;
+      justify-items: center;
+    }
+    #antiShotWatermark span {
+      transform: rotate(-28deg);
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      user-select: none;
+    }
+    @media print {
+      body { display: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-[100dvh] flex flex-col">
@@ -46,7 +83,7 @@
           <i data-lucide="graduation-cap" class="w-4 h-4"></i>
         </div>
         <div class="leading-tight truncate">
-          <div class="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-blue-700 transition truncate">Prezident Maktabi</div>
+          <div class="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-blue-700 transition truncate tracking-wide">LEADERS SCHOOL</div>
           <div class="text-[10px] sm:text-[11px] font-medium text-slate-500 hidden sm:block">9 blok · 52 mavzu · 10 400+ savol</div>
         </div>
       </button>
@@ -91,7 +128,6 @@
               <h1 class="text-sm sm:text-lg font-extrabold tracking-tight">Matematika — 9 blok · 52 mavzu</h1>
               <span id="hdrUserChip" class="hidden px-2 py-0.5 rounded-full bg-white/20 text-[10px] sm:text-xs font-bold text-white"></span>
             </div>
-            <p class="text-[11px] sm:text-xs text-blue-100">Har bir mavzuda 200 ta takrorlanmas savol · A (10) → B (10) → C (10) + 15 talik test</p>
           </div>
           <div class="grid grid-cols-3 gap-1.5 min-w-[205px] bg-white/10 backdrop-blur rounded-xl p-1.5 border border-white/15 text-center">
             <div class="rounded-lg bg-emerald-500/20 px-1.5 py-1">
@@ -120,12 +156,12 @@
       <!-- BLOCK SELECTOR TABS (HORIZONTAL SCROLL ON PHONE) -->
       <div class="space-y-1.5">
         <div class="flex items-center justify-between gap-2">
-          <div id="blockTitleActive" class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">1-blok: Natural sonlar, xona birliklari va yozuv tizimi</div>
+          <div id="blockTitleActive" class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">1-blok: Natural sonlar, xona birliklari va yozuv tizimi</div>
           <button id="btnStartMixedExam" class="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2 py-1 rounded-lg transition">
             <i data-lucide="zap" class="w-3 h-3"></i> Aralash
           </button>
         </div>
-        <div id="blockTabs" class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-1.5"></div>
+        <div id="blockTabs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5"></div>
       </div>
 
       <!-- TOPICS GRID FOR ACTIVE BLOCK -->
@@ -143,7 +179,7 @@
             <i data-lucide="arrow-left" class="w-4 h-4"></i><span>Mavzular</span>
           </button>
           <div class="text-center flex-1 min-w-0">
-            <div id="pracTopicTitle" class="text-xs sm:text-sm font-extrabold text-slate-900 truncate"></div>
+            <div id="pracTopicTitle" class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug"></div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button id="btnLaunchTopicTest" class="hidden px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[11px] font-bold transition">
@@ -715,6 +751,18 @@
       </div>
 
 
+    </div>
+  </div>
+
+  <!-- STUDENT ANTI-SCREENSHOT WATERMARK -->
+  <div id="antiShotWatermark" class="hidden"></div>
+
+  <!-- FOCUS-LOSS / APP-SWITCHER BLUR SHIELD -->
+  <div id="blurShield" class="hidden fixed inset-0 z-[70] bg-slate-900/95 backdrop-blur-xl flex items-center justify-center p-6 text-center text-white">
+    <div class="space-y-2 max-w-xs">
+      <div class="text-3xl">🛡️</div>
+      <div class="text-base font-extrabold">Oyna himoyalangan</div>
+      <p class="text-xs text-slate-300">Savollarni skrinshot qilish va nusxalash taqiqlangan. Davom etish uchun dasturga qayting.</p>
     </div>
   </div>
 
@@ -3021,13 +3069,18 @@
       }
     }
 
+    function freshGet(url) {
+      const sep = url.includes('?') ? '&' : '?';
+      return fetch(`${url}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+    }
+
     function safeKey(login) {
       return String(login || '').toLowerCase().trim().replace(/[^a-z0-9_-]/g, '_');
     }
 
     async function fetchAdminPassFromCloud() {
       try {
-        const res = await fetch(ADMIN_SETTINGS_URL);
+        const res = await freshGet(ADMIN_SETTINGS_URL);
         if (!res.ok) return state.adminPass || DEFAULT_ADMIN_PASS;
         const d = await res.json();
         if (d && typeof d.pass === 'string' && d.pass.length >= 4) {
@@ -3051,7 +3104,7 @@
 
     async function fetchStudentsFromCloud() {
       try {
-        const res = await fetch(STUDENTS_CLOUD_URL);
+        const res = await freshGet(STUDENTS_CLOUD_URL);
         if (!res.ok) return state.students || [];
         const data = await res.json();
         const arr = Array.isArray(data) ? data : (data ? Object.values(data) : []);
@@ -3126,7 +3179,7 @@
       const key = safeKey(login);
       if (!key) return;
       try {
-        const res = await fetch(`${FIREBASE_BASE}/progress/${key}.json`);
+        const res = await freshGet(`${FIREBASE_BASE}/progress/${key}.json`);
         if (!res.ok) return;
         const d = await res.json();
         if (!d || typeof d !== 'object') return;
@@ -3170,13 +3223,26 @@
       const resetBtn = document.getElementById('btnOpenReset');
       if (resetBtn) resetBtn.classList.toggle('hidden', !adminOnly);
       logoutBtn.classList.remove('hidden');
-      if (panelLbl) panelLbl.textContent = adminOnly ? 'Tahlil' : 'Reyting';
+      if (panelLbl) panelLbl.textContent = 'Reyting';
 
       // Students & Parents ONLY see the overall leaderboard tab; Admin sees ALL 4 tabs + all sort params + Aralash
       if (tabsBar) tabsBar.classList.toggle('hidden', !adminOnly);
       if (sortBar) sortBar.classList.toggle('hidden', !adminOnly);
       const mixedBtn = document.getElementById('btnStartMixedExam');
       if (mixedBtn) mixedBtn.classList.toggle('hidden', !adminOnly);
+
+      // Anti-screenshot & watermark protection for students (off for Admin)
+      document.body.classList.toggle('protect-active', !adminOnly && !!currentUser);
+      const wm = document.getElementById('antiShotWatermark');
+      if (wm) {
+        if (!adminOnly && currentUser && currentUser.role === 'student') {
+          const label = `${currentUser.name || currentUser.login} · ${currentUser.login}`;
+          wm.innerHTML = Array.from({ length: 15 }, () => `<span>${label}</span>`).join('');
+          wm.classList.remove('hidden');
+        } else {
+          wm.classList.add('hidden');
+        }
+      }
     }
 
     let state = loadState();
@@ -3422,9 +3488,9 @@
       tabsEl.innerHTML = BLOCKS.map(b => {
         const active = b.id === bId;
         return `
-          <button type="button" data-block="${b.id}" class="w-full px-1.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-bold border text-center leading-tight truncate transition ${
-            active ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300'
-          }">${b.short}</button>
+          <button type="button" data-block="${b.id}" class="w-full px-2.5 py-2 rounded-xl text-[11px] font-bold border text-left leading-snug transition ${
+            active ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300'
+          }">${b.title}</button>
         `;
       }).join('');
       tabsEl.querySelectorAll('button[data-block]').forEach(btn => {
@@ -3456,7 +3522,7 @@
                     ? `<span class="px-1.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10px] font-bold">Test: ${ts.bestTestScore}/15</span>`
                     : `<span class="text-[10px] font-semibold text-slate-400">${seenCnt}/200</span>`}
               </div>
-              <h3 class="text-xs sm:text-sm font-extrabold ${unlocked ? 'text-slate-900' : 'text-slate-500'} leading-snug line-clamp-2">${t.title}</h3>
+              <h3 class="text-xs sm:text-sm font-extrabold ${unlocked ? 'text-slate-900' : 'text-slate-500'} leading-snug">${t.title}</h3>
             </div>
 
             <div class="space-y-1.5 pt-1 border-t border-slate-100">
@@ -3971,7 +4037,7 @@
       const listEl = document.getElementById('ratingList');
       listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">Reyting yuklanmoqda...</div>`;
       try {
-        const res = await fetch(`${FIREBASE_BASE}/progress.json`);
+        const res = await freshGet(`${FIREBASE_BASE}/progress.json`);
         const raw = res.ok ? await res.json() : null;
         const rows = [];
         if (raw && typeof raw === 'object') {
@@ -4203,7 +4269,7 @@
             ${items.map(r => `
               <div class="rounded-xl border ${cardCls} p-2.5 space-y-1.5">
                 <div class="flex items-center justify-between gap-2 text-xs">
-                  <span class="font-extrabold text-slate-900 truncate">${r.t.num}. ${r.t.title}</span>
+                  <span class="font-extrabold text-slate-900 leading-snug">${r.t.num}. ${r.t.title}</span>
                   <span class="font-extrabold ${labelCls} shrink-0">${r.acc}%</span>
                 </div>
                 <div class="w-full h-2 bg-white/80 rounded-full overflow-hidden border border-black/5">
@@ -4757,7 +4823,7 @@
         document.getElementById('btnConfirmReset').textContent = 'Ha, tozalash';
         return;
       }
-      // Clear ONLY rating/leaderboard results in Firebase + cache; keep tests, students & settings intact!
+      // Clear ALL rating & topic progress results (cloud + local); keep tests, students, adminPass & settings intact!
       try {
         await fetch(`${FIREBASE_BASE}/progress.json`, { method: 'DELETE' });
       } catch (e) {}
@@ -4766,12 +4832,19 @@
       state.plusScore = 0;
       state.minusScore = 0;
       state.streak = 0;
-      saveState();
+      state.bestStreak = 0;
+      state.hintCount = 0;
+      state.solutionViews = 0;
+      state.totalTimeSec = 0;
+      state.activityLog = [];
+      TOPICS.forEach(t => { state.topics[t.id] = defaultTopicState(); });
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       document.getElementById('modalReset').classList.add('hidden');
       resetConfirmStep = 1;
+      renderDashboard();
       renderLeaderboardRows();
       updateHeaderAndStats();
-      showToast('Faqat reyting natijalari tozalandi!');
+      showToast('Barcha reyting va mavzu ballari tozalandi (0%)!');
     });
 
     document.getElementById('btnSoundToggle').addEventListener('click', () => {
@@ -4795,7 +4868,7 @@
       const url = state.cloudUrl || DEFAULT_CLOUD_URL;
       if (!url || !url.startsWith('https://')) return;
       try {
-        const res = await fetch(url);
+        const res = await freshGet(url);
         if (!res.ok) return;
         const data = await res.json();
         if (!data) return;
@@ -4917,6 +4990,81 @@
       document.getElementById('stuPassInp').value = '';
       renderStudentsAdminList();
       showToast(`«${record.name}» (${login}) saqlandi!`);
+    });
+
+    // Anti-screenshot / anti-copy deterrence for students
+    function triggerShotShield(msg) {
+      if (isAdminUser() || !currentUser || currentUser.role !== 'student') return;
+      const sh = document.getElementById('blurShield');
+      sh.classList.remove('hidden');
+      if (msg) showToast(msg);
+      clearTimeout(sh._t);
+      sh._t = setTimeout(() => {
+        if (!document.hidden) sh.classList.add('hidden');
+      }, 1800);
+    }
+
+    document.addEventListener('contextmenu', (e) => {
+      if (!isAdminUser() && currentUser && currentUser.role === 'student') e.preventDefault();
+    });
+    document.addEventListener('copy', (e) => {
+      if (!isAdminUser() && currentUser && currentUser.role === 'student') {
+        e.preventDefault();
+        showToast('Nusxalash taqiqlangan!');
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (isAdminUser() || !currentUser || currentUser.role !== 'student') return;
+      const k = e.key.toLowerCase();
+      if (e.key === 'PrintScreen' || ((e.ctrlKey || e.metaKey) && ['p', 's', 'c', 'u'].includes(k))) {
+        e.preventDefault();
+        triggerShotShield('Skrinshot va chop etish taqiqlangan!');
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (isAdminUser() || !currentUser || currentUser.role !== 'student') return;
+      document.getElementById('blurShield').classList.toggle('hidden', !document.hidden);
+    });
+    window.addEventListener('blur', () => {
+      if (isAdminUser() || !currentUser || currentUser.role !== 'student') return;
+      document.getElementById('blurShield').classList.remove('hidden');
+    });
+    window.addEventListener('focus', () => {
+      document.getElementById('blurShield').classList.add('hidden');
+    });
+
+    // Telegram WebView / bfcache fresh-reopen handler
+    async function refreshAllFromCloud() {
+      try { await autoSyncCloudOnStartup(); } catch (e) {}
+      try { await fetchStudentsFromCloud(); } catch (e) {}
+      if (currentUser && currentUser.role === 'student' && currentUser.login) {
+        try { await loadStudentProgress(currentUser.login); } catch (e) {}
+      }
+      if (!document.getElementById('viewDashboard').classList.contains('hidden')) {
+        renderDashboard();
+      } else {
+        updateHeaderAndStats();
+      }
+    }
+
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) {
+        // Restored from back-forward cache -> force a clean reload for latest version
+        window.location.reload();
+        return;
+      }
+      refreshAllFromCloud();
+    });
+
+    let lastHiddenAt = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        lastHiddenAt = Date.now();
+      } else if (lastHiddenAt && Date.now() - lastHiddenAt > 3000) {
+        // User left the app (e.g. Telegram) and came back -> re-sync latest cloud DB
+        lastHiddenAt = 0;
+        refreshAllFromCloud();
+      }
     });
 
     // INIT
