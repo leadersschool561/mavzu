@@ -84,7 +84,7 @@
         </div>
         <div class="leading-tight truncate">
           <div class="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-blue-700 transition truncate tracking-wide">LEADERS SCHOOL</div>
-          <div class="text-[10px] sm:text-[11px] font-medium text-slate-500 hidden sm:block">9 blok · 52 mavzu · 10 400+ savol</div>
+          <div id="hdrBrandStudent" class="text-[10px] sm:text-[11px] font-bold text-blue-700 truncate">Matematika</div>
         </div>
       </button>
 
@@ -287,7 +287,6 @@
         </div>
         <div>
           <h3 class="text-base font-extrabold text-slate-900">Ogohlantirish: −3 ball</h3>
-          <div class="text-[11px] font-semibold text-amber-700">Yordam (maslahat) pullik</div>
         </div>
       </div>
       <p class="text-sm text-slate-600 leading-relaxed">
@@ -3211,10 +3210,16 @@
       const sortBar = document.getElementById('ratingSortBar');
       const adminOnly = isAdminUser();
 
+      const brandStudent = document.getElementById('hdrBrandStudent');
       if (currentUser && currentUser.role !== 'guest') {
+        const displayName = adminOnly
+          ? '👑 Admin'
+          : `${currentUser.name || currentUser.login}${currentUser.className ? ' · ' + currentUser.className : ''}`;
+        if (brandStudent) brandStudent.textContent = displayName;
         chip.textContent = adminOnly ? '👑 Admin' : `👤 ${currentUser.name || currentUser.login}`;
         chip.classList.remove('hidden');
       } else {
+        if (brandStudent) brandStudent.textContent = 'Matematika';
         chip.classList.add('hidden');
       }
       const resetBtn = document.getElementById('btnOpenReset');
