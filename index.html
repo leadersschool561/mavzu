@@ -67,7 +67,7 @@
         <button id="btnSoundToggle" class="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition" title="Tovush">
           <i data-lucide="volume-2" class="w-4 h-4"></i>
         </button>
-        <button id="btnOpenReset" class="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition" title="Natijalarni tozalash">
+        <button id="btnOpenReset" class="hidden p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition" title="Natijalarni tozalash (faqat Admin)">
           <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
         </button>
         <button id="btnLogout" class="hidden p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-blue-700 hover:bg-blue-50 transition" title="Chiqish (boshqa akkaunt)">
@@ -125,7 +125,7 @@
             <i data-lucide="zap" class="w-3 h-3"></i> Aralash
           </button>
         </div>
-        <div id="blockTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="blockTabs" class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-1.5"></div>
       </div>
 
       <!-- TOPICS GRID FOR ACTIVE BLOCK -->
@@ -594,19 +594,28 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: RESET CONFIRM ==================== -->
-  <div id="modalReset" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- ==================== MODAL: RESET DOUBLE-CONFIRM (ADMIN ONLY) ==================== -->
+  <div id="modalReset" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4 fade-in">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
           <i data-lucide="alert-triangle" class="w-5 h-5"></i>
         </div>
-        <h3 class="text-base font-extrabold text-slate-900">Natijalarni tozalash?</h3>
+        <div>
+          <h3 id="resetModalTitle" class="text-base font-extrabold text-slate-900">Natijalarni tozalash?</h3>
+          <div id="resetModalStep" class="text-[11px] font-bold text-rose-600">1-tasdiqlash</div>
+        </div>
       </div>
-      <p class="text-sm text-slate-600">Barcha 52 mavzudagi ballar, harakatlar tarixi va oʻzlashtirish natijalari oʻchiriladi.</p>
+      <p id="resetModalText" class="text-sm text-slate-600 leading-relaxed">
+        Barcha 52 mavzudagi ballar, harakatlar tarixi va oʻzlashtirish natijalari oʻchiriladi.
+      </p>
       <div class="flex gap-2">
-        <button id="btnCancelReset" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-sm">Bekor qilish</button>
-        <button id="btnConfirmReset" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">Ha, tozalash</button>
+        <button id="btnCancelReset" class="flex-1 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-sm transition">
+          Bekor qilish
+        </button>
+        <button id="btnConfirmReset" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
+          Davom etish
+        </button>
       </div>
     </div>
   </div>
@@ -640,11 +649,7 @@
         </button>
       </div>
 
-      <div class="pt-2 border-t border-slate-100 text-center space-y-1.5">
-        <button id="btnGuestAccess" type="button" class="text-xs font-bold text-slate-500 hover:text-blue-700 transition">
-          Mehmon sifatida davom etish
-        </button>
-      </div>
+
     </div>
   </div>
 
@@ -2985,6 +2990,8 @@
       } else {
         chip.classList.add('hidden');
       }
+      const resetBtn = document.getElementById('btnOpenReset');
+      if (resetBtn) resetBtn.classList.toggle('hidden', !adminOnly);
       logoutBtn.classList.remove('hidden');
       if (panelLbl) panelLbl.textContent = adminOnly ? 'Tahlil' : 'Reyting';
 
@@ -3229,7 +3236,7 @@
       tabsEl.innerHTML = BLOCKS.map(b => {
         const active = b.id === bId;
         return `
-          <button type="button" data-block="${b.id}" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border transition ${
+          <button type="button" data-block="${b.id}" class="w-full px-1.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-bold border text-center leading-tight truncate transition ${
             active ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300'
           }">${b.short}</button>
         `;
@@ -4251,24 +4258,35 @@
       showToast('Namuna yuklandi!');
     });
 
-    document.getElementById('btnParseAndAddWord').addEventListener('click', () => {
-      const added = parseWordQuestionsText(document.getElementById('adminWordText').value, document.getElementById('adminTopicSel').value, document.getElementById('adminDiffSel').value);
-      if (!added.length) { showToast('Savol topilmadi — formatni tekshiring!'); return; }
-      state.customQuestions.unshift(...added);
-      saveState(); updateHeaderAndStats(); renderAdminPanel();
-      document.getElementById('adminWordText').value = '';
-      showToast(`${added.length} ta test bazaga qoʻshildi!`);
-    });
+    function mergeQuestionsById(existingArr, incomingArr) {
+      const map = new Map();
+      (existingArr || []).forEach(q => { if (q && q.id) map.set(String(q.id), q); });
+      (incomingArr || []).forEach(q => { if (q && q.id) map.set(String(q.id), q); });
+      return Array.from(map.values());
+    }
 
-    document.getElementById('btnCloudSave').addEventListener('click', async () => {
-      const url = document.getElementById('cloudUrlInput').value.trim();
+    async function safeMergeAndSaveCloud(url, showMsg = true) {
+      if (!url || !url.startsWith('https://')) return false;
       const b = document.getElementById('cloudStatusBadge');
-      if (!url.startsWith('https://')) { showToast('https:// havola kiriting!'); return; }
-      state.cloudUrl = url; saveState(); b.textContent = 'Saqlanmoqda...';
+      if (b) b.textContent = 'Saqlanmoqda...';
       try {
+        // 1. Read existing cloud questions first so NOTHING already saved is lost!
+        let existingCloud = [];
+        try {
+          const prevRes = await fetch(url);
+          if (prevRes.ok) {
+            const prevData = await prevRes.json();
+            existingCloud = Array.isArray(prevData) ? prevData : (prevData && Array.isArray(prevData.customQuestions) ? prevData.customQuestions : []);
+          }
+        } catch (e) {}
+
+        const merged = mergeQuestionsById(existingCloud, state.customQuestions);
+        state.customQuestions = merged;
+        saveState();
+
         const payload = {
           updatedAt: new Date().toISOString(),
-          customQuestions: (state.customQuestions || []).map(cq => ({
+          customQuestions: merged.map(cq => ({
             id: cq.id,
             topic: cq.topic,
             diff: Number(cq.diff),
@@ -4284,8 +4302,36 @@
         };
         const r = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         if (!r.ok) throw new Error(r.status);
-        b.textContent = 'Saqlandi ✓'; showToast('Bulutga saqlandi!');
-      } catch (e) { b.textContent = 'Xato'; showToast('Bulutga ulanib boʻlmadi'); }
+        if (b) b.textContent = `Saqlandi (${merged.length}) ✓`;
+        if (showMsg) showToast(`Saqlandi! Jami bazada: ${merged.length} ta test`);
+        return true;
+      } catch (e) {
+        if (b) b.textContent = 'Xato';
+        if (showMsg) showToast('Bulutga ulanib boʻlmadi');
+        return false;
+      }
+    }
+
+    document.getElementById('btnParseAndAddWord').addEventListener('click', async () => {
+      const added = parseWordQuestionsText(document.getElementById('adminWordText').value, document.getElementById('adminTopicSel').value, document.getElementById('adminDiffSel').value);
+      if (!added.length) { showToast('Savol topilmadi — formatni tekshiring!'); return; }
+      state.customQuestions = mergeQuestionsById(state.customQuestions, added);
+      saveState(); updateHeaderAndStats(); renderAdminPanel();
+      document.getElementById('adminWordText').value = '';
+      showToast(`${added.length} ta yangi test qoʻshildi (eskilar saqlandi)!`);
+      // Auto-sync merged list to cloud without touching student progress
+      const url = document.getElementById('cloudUrlInput').value.trim() || state.cloudUrl || DEFAULT_CLOUD_URL;
+      if (url && url.startsWith('https://')) await safeMergeAndSaveCloud(url, false);
+      renderAdminPanel();
+    });
+
+    document.getElementById('btnCloudSave').addEventListener('click', async () => {
+      const url = document.getElementById('cloudUrlInput').value.trim();
+      if (!url.startsWith('https://')) { showToast('https:// havola kiriting!'); return; }
+      state.cloudUrl = url; saveState();
+      await safeMergeAndSaveCloud(url, true);
+      updateHeaderAndStats();
+      renderAdminPanel();
     });
 
     document.getElementById('btnCloudLoad').addEventListener('click', async () => {
@@ -4296,9 +4342,10 @@
       try {
         const r = await fetch(url); if (!r.ok) throw new Error(r.status);
         const d = await r.json();
-        state.customQuestions = Array.isArray(d) ? d : (d && Array.isArray(d.customQuestions) ? d.customQuestions : []);
+        const incoming = Array.isArray(d) ? d : (d && Array.isArray(d.customQuestions) ? d.customQuestions : []);
+        state.customQuestions = mergeQuestionsById(incoming, state.customQuestions);
         saveState(); updateHeaderAndStats(); renderAdminPanel();
-        b.textContent = `Yuklandi (${state.customQuestions.length})`; showToast('Bulutdan yuklandi!');
+        b.textContent = `Yuklandi (${state.customQuestions.length})`; showToast('Bulutdan yuklandi (mavjudlar saqlandi)!');
       } catch (e) { b.textContent = 'Xato'; showToast('Bulutdan olib boʻlmadi'); }
     });
 
@@ -4317,13 +4364,47 @@
       e.target.value = '';
     });
 
+    let resetConfirmStep = 1;
+    function openResetModal() {
+      if (!isAdminUser()) return;
+      resetConfirmStep = 1;
+      document.getElementById('resetModalTitle').textContent = 'Natijalarni tozalash?';
+      document.getElementById('resetModalStep').textContent = '1-tasdiqlash';
+      document.getElementById('resetModalText').textContent = 'Barcha 52 mavzudagi ballar, harakatlar tarixi va oʻzlashtirish natijalari oʻchiriladi.';
+      document.getElementById('btnConfirmReset').textContent = 'Davom etish';
+      document.getElementById('modalReset').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    document.getElementById('btnOpenReset').addEventListener('click', openResetModal);
+    document.getElementById('btnCancelReset').addEventListener('click', () => {
+      document.getElementById('modalReset').classList.add('hidden');
+      resetConfirmStep = 1;
+    });
+    document.getElementById('btnConfirmReset').addEventListener('click', () => {
+      if (resetConfirmStep === 1) {
+        resetConfirmStep = 2;
+        document.getElementById('resetModalTitle').textContent = 'Rostdan ham oʻchirasizmi?';
+        document.getElementById('resetModalStep').textContent = '2-tasdiqlash (oxirgi ogohlantirish)';
+        document.getElementById('resetModalText').textContent = 'Bu amalni ortga qaytarib boʻlmaydi! Barcha mahalliy natijalar nolga tushiriladi.';
+        document.getElementById('btnConfirmReset').textContent = 'Ha, tozalash';
+        return;
+      }
+      const keepCustom = state.customQuestions || [];
+      const keepStudents = state.students || [];
+      const keepUrl = state.cloudUrl || DEFAULT_CLOUD_URL;
+      state = defaultState();
+      state.customQuestions = keepCustom;
+      state.students = keepStudents;
+      state.cloudUrl = keepUrl;
+      saveState();
+      document.getElementById('modalReset').classList.add('hidden');
+      resetConfirmStep = 1;
+      switchView('dashboard');
+      showToast('Natijalar tozalandi (testlar va loginlar saqlanib qoldi)');
+    });
+
     document.getElementById('btnSoundToggle').addEventListener('click', () => {
       state.soundOn = !state.soundOn; saveState(); updateHeaderAndStats(); if (window.lucide) lucide.createIcons();
-    });
-    document.getElementById('btnOpenReset').addEventListener('click', () => document.getElementById('modalReset').classList.remove('hidden'));
-    document.getElementById('btnCancelReset').addEventListener('click', () => document.getElementById('modalReset').classList.add('hidden'));
-    document.getElementById('btnConfirmReset').addEventListener('click', () => {
-      state = defaultState(); saveState(); document.getElementById('modalReset').classList.add('hidden'); switchView('dashboard'); showToast('Tozalandi');
     });
 
     // Desktop keyboard support
@@ -4349,11 +4430,11 @@
         if (!data) return;
         const incoming = Array.isArray(data) ? data : (Array.isArray(data.customQuestions) ? data.customQuestions : []);
         if (incoming.length > 0) {
-          state.customQuestions = incoming;
+          state.customQuestions = mergeQuestionsById(incoming, state.customQuestions);
           saveState();
           updateHeaderAndStats();
           const b = document.getElementById('cloudStatusBadge');
-          if (b) b.textContent = `Bulutdan olindi (${incoming.length})`;
+          if (b) b.textContent = `Bulutdan olindi (${state.customQuestions.length})`;
           if (!document.getElementById('viewDashboard').classList.contains('hidden')) renderDashboard();
         }
       } catch (e) {
@@ -4409,14 +4490,6 @@
     document.getElementById('loginPassInp').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleDoLogin(); });
     document.getElementById('loginUserInp').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('loginPassInp').focus(); });
 
-    document.getElementById('btnGuestAccess').addEventListener('click', () => {
-      currentUser = { role: 'guest', login: '', name: 'Mehmon' };
-      try { localStorage.setItem(AUTH_KEY, JSON.stringify(currentUser)); } catch (e) {}
-      document.getElementById('modalLogin').classList.add('hidden');
-      applyUserUI();
-      renderDashboard();
-    });
-
     document.getElementById('btnLogout').addEventListener('click', () => {
       currentUser = null;
       try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
@@ -4451,11 +4524,16 @@
     try {
       const savedAuth = localStorage.getItem(AUTH_KEY);
       if (savedAuth) {
-        currentUser = JSON.parse(savedAuth);
-        document.getElementById('modalLogin').classList.add('hidden');
-        applyUserUI();
-        if (currentUser && currentUser.role === 'student' && currentUser.login) {
-          loadStudentProgress(currentUser.login).then(() => renderDashboard());
+        const parsedAuth = JSON.parse(savedAuth);
+        if (parsedAuth && parsedAuth.role && parsedAuth.role !== 'guest') {
+          currentUser = parsedAuth;
+          document.getElementById('modalLogin').classList.add('hidden');
+          applyUserUI();
+          if (currentUser.role === 'student' && currentUser.login) {
+            loadStudentProgress(currentUser.login).then(() => renderDashboard());
+          }
+        } else {
+          try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
         }
       }
     } catch (e) {}
