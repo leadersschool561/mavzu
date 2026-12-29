@@ -3172,9 +3172,11 @@
       logoutBtn.classList.remove('hidden');
       if (panelLbl) panelLbl.textContent = adminOnly ? 'Tahlil' : 'Reyting';
 
-      // Students & Parents ONLY see the overall leaderboard tab; Admin sees ALL 4 tabs + all sort params
+      // Students & Parents ONLY see the overall leaderboard tab; Admin sees ALL 4 tabs + all sort params + Aralash
       if (tabsBar) tabsBar.classList.toggle('hidden', !adminOnly);
       if (sortBar) sortBar.classList.toggle('hidden', !adminOnly);
+      const mixedBtn = document.getElementById('btnStartMixedExam');
+      if (mixedBtn) mixedBtn.classList.toggle('hidden', !adminOnly);
     }
 
     let state = loadState();
@@ -3236,6 +3238,13 @@
     // =========================================================================
     // 6. ZERO-REPETITION + MASTERY-LOCK QUESTION PICKER
     // =========================================================================
+    function isTopicUnlocked(topicNum) {
+      if (isAdminUser()) return true;
+      if (topicNum <= 1) return true;
+      const prevTs = state.topics['t' + (topicNum - 1)];
+      return prevTs ? getTopicMastery(prevTs) >= 100 : false;
+    }
+
     function isTierUnlocked(ts, tier) {
       if (tier === 1) return true;
       if (tier === 2) return ts.tierCorrect[1] >= TIER_GOAL;
@@ -3433,18 +3442,21 @@
         const ts = state.topics[t.id];
         const m = getTopicMastery(ts);
         const done = m >= 100;
+        const unlocked = isTopicUnlocked(t.num);
         const hasWeak = ts.lastTestMistakes && ts.lastTestMistakes.length > 0;
         const seenCnt = Math.min((ts.seenIds || []).length, POOL_PER_TOPIC);
         return `
-          <div class="topic-card rounded-xl p-2.5 sm:p-3.5 border bg-white ${done ? 'border-emerald-300' : 'border-slate-200'} shadow-sm flex flex-col justify-between gap-2">
+          <div class="topic-card rounded-xl p-2.5 sm:p-3.5 border ${unlocked ? `bg-white ${done ? 'border-emerald-300' : 'border-slate-200'} shadow-sm` : 'bg-slate-50 border-slate-200 opacity-70'} flex flex-col justify-between gap-2">
             <div class="space-y-1">
               <div class="flex items-center justify-between gap-1">
-                <span class="px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-extrabold">${t.num}-mavzu</span>
-                ${ts.bestTestScore !== null
-                  ? `<span class="px-1.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10px] font-bold">Test: ${ts.bestTestScore}/15</span>`
-                  : `<span class="text-[10px] font-semibold text-slate-400">${seenCnt}/200</span>`}
+                <span class="px-1.5 py-0.5 rounded-md ${unlocked ? 'bg-blue-50 text-blue-700' : 'bg-slate-200 text-slate-500'} text-[10px] font-extrabold">${t.num}-mavzu</span>
+                ${!unlocked
+                  ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold"><i data-lucide="lock" class="w-3 h-3"></i> Yopiq</span>`
+                  : ts.bestTestScore !== null
+                    ? `<span class="px-1.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10px] font-bold">Test: ${ts.bestTestScore}/15</span>`
+                    : `<span class="text-[10px] font-semibold text-slate-400">${seenCnt}/200</span>`}
               </div>
-              <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug line-clamp-2">${t.title}</h3>
+              <h3 class="text-xs sm:text-sm font-extrabold ${unlocked ? 'text-slate-900' : 'text-slate-500'} leading-snug line-clamp-2">${t.title}</h3>
             </div>
 
             <div class="space-y-1.5 pt-1 border-t border-slate-100">
@@ -3453,13 +3465,19 @@
                 <span class="font-extrabold ${done ? 'text-emerald-600' : 'text-slate-800'}">${m}%</span>
               </div>
               <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                <div class="h-full rounded-full ${done ? 'bg-emerald-500' : 'bg-blue-600'}" style="width: ${m}%"></div>
+                <div class="h-full rounded-full ${done ? 'bg-emerald-500' : unlocked ? 'bg-blue-600' : 'bg-slate-300'}" style="width: ${m}%"></div>
               </div>
+              ${unlocked ? `
               <div class="grid ${hasWeak ? 'grid-cols-3' : 'grid-cols-2'} gap-1">
                 <button data-act="practice" data-tid="${t.id}" class="py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold transition">Mashq</button>
                 <button data-act="test" data-tid="${t.id}" class="py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[11px] font-bold transition">15 test</button>
                 ${hasWeak ? `<button data-act="review" data-tid="${t.id}" class="py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold transition">Xato (${ts.lastTestMistakes.length})</button>` : ''}
               </div>
+              ` : `
+              <button data-act="locked" data-num="${t.num}" class="w-full py-1.5 rounded-lg bg-slate-200 text-slate-500 text-[11px] font-bold cursor-not-allowed">
+                🔒 ${t.num - 1}-mavzudan soʻng
+              </button>
+              `}
             </div>
           </div>
         `;
@@ -3467,7 +3485,12 @@
 
       grid.querySelectorAll('button[data-act]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const tid = btn.dataset.tid, act = btn.dataset.act;
+          const act = btn.dataset.act;
+          if (act === 'locked') {
+            showToast(`Avval ${Number(btn.dataset.num) - 1}-mavzuni toʻliq tugating!`);
+            return;
+          }
+          const tid = btn.dataset.tid;
           if (act === 'practice') openTopic(tid);
           else if (act === 'test') openTopicTest(tid);
           else if (act === 'review') openMistakeReview(tid, state.topics[tid].lastTestMistakes);
@@ -3488,16 +3511,18 @@
     }
 
     function openTopic(topicId) {
-      activeMode = 'topic'; activeTopicId = topicId;
       const t = TOPICS.find(x => x.id === topicId);
+      if (t && !isTopicUnlocked(t.num)) { showToast(`Avval ${t.num - 1}-mavzuni toʻliq tugating!`); return; }
+      activeMode = 'topic'; activeTopicId = topicId;
       document.getElementById('pracTopicTitle').textContent = `${t.num}. ${t.title}`;
       switchView('practice');
       loadNextQuestion();
     }
 
     function openTopicTest(topicId) {
-      activeMode = 'test'; activeTopicId = topicId;
       const t = TOPICS.find(x => x.id === topicId);
+      if (t && !isTopicUnlocked(t.num)) { showToast(`Avval ${t.num - 1}-mavzuni toʻliq tugating!`); return; }
+      activeMode = 'test'; activeTopicId = topicId;
       document.getElementById('pracTopicTitle').textContent = `${t.num}. ${t.title} · 15 test`;
       sessionQueue = build15QuestionTest(topicId);
       sessionIndex = 0; sessionCorrect = 0; testTierScore = { 1: 0, 2: 0, 3: 0 }; testMistakes = [];
@@ -4711,9 +4736,9 @@
     function openResetModal() {
       if (!isAdminUser()) return;
       resetConfirmStep = 1;
-      document.getElementById('resetModalTitle').textContent = 'Natijalarni tozalash?';
+      document.getElementById('resetModalTitle').textContent = 'Reyting natijalarini tozalash?';
       document.getElementById('resetModalStep').textContent = '1-tasdiqlash';
-      document.getElementById('resetModalText').textContent = 'Barcha 52 mavzudagi ballar, harakatlar tarixi va oʻzlashtirish natijalari oʻchiriladi.';
+      document.getElementById('resetModalText').textContent = 'Faqat barcha oʻquvchilarning reyting natijalari tozalanadi. Testlar, savollar bazasi va oʻquvchilarning login-parollari saqlanib qoladi.';
       document.getElementById('btnConfirmReset').textContent = 'Davom etish';
       document.getElementById('modalReset').classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
@@ -4723,27 +4748,30 @@
       document.getElementById('modalReset').classList.add('hidden');
       resetConfirmStep = 1;
     });
-    document.getElementById('btnConfirmReset').addEventListener('click', () => {
+    document.getElementById('btnConfirmReset').addEventListener('click', async () => {
       if (resetConfirmStep === 1) {
         resetConfirmStep = 2;
-        document.getElementById('resetModalTitle').textContent = 'Rostdan ham oʻchirasizmi?';
+        document.getElementById('resetModalTitle').textContent = 'Rostdan ham reytingni tozalaysizmi?';
         document.getElementById('resetModalStep').textContent = '2-tasdiqlash (oxirgi ogohlantirish)';
-        document.getElementById('resetModalText').textContent = 'Bu amalni ortga qaytarib boʻlmaydi! Barcha mahalliy natijalar nolga tushiriladi.';
+        document.getElementById('resetModalText').textContent = 'Bulutdagi barcha oʻquvchilarning reyting ballari oʻchiriladi. Bu amalni ortga qaytarib boʻlmaydi!';
         document.getElementById('btnConfirmReset').textContent = 'Ha, tozalash';
         return;
       }
-      const keepCustom = state.customQuestions || [];
-      const keepStudents = state.students || [];
-      const keepUrl = state.cloudUrl || DEFAULT_CLOUD_URL;
-      state = defaultState();
-      state.customQuestions = keepCustom;
-      state.students = keepStudents;
-      state.cloudUrl = keepUrl;
+      // Clear ONLY rating/leaderboard results in Firebase + cache; keep tests, students & settings intact!
+      try {
+        await fetch(`${FIREBASE_BASE}/progress.json`, { method: 'DELETE' });
+      } catch (e) {}
+      cachedAllProgress = [];
+      matrixCloudRaw = null;
+      state.plusScore = 0;
+      state.minusScore = 0;
+      state.streak = 0;
       saveState();
       document.getElementById('modalReset').classList.add('hidden');
       resetConfirmStep = 1;
-      switchView('dashboard');
-      showToast('Natijalar tozalandi (testlar va loginlar saqlanib qoldi)');
+      renderLeaderboardRows();
+      updateHeaderAndStats();
+      showToast('Faqat reyting natijalari tozalandi!');
     });
 
     document.getElementById('btnSoundToggle').addEventListener('click', () => {
