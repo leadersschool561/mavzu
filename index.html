@@ -47,27 +47,6 @@
       -webkit-user-select: text;
       user-select: text;
     }
-    #antiShotWatermark {
-      pointer-events: none;
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      overflow: hidden;
-      opacity: 0.065;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(5, 1fr);
-      align-items: center;
-      justify-items: center;
-    }
-    #antiShotWatermark span {
-      transform: rotate(-28deg);
-      font-size: 13px;
-      font-weight: 800;
-      color: #0f172a;
-      white-space: nowrap;
-      user-select: none;
-    }
     @media print {
       body { display: none !important; }
     }
@@ -84,7 +63,7 @@
         </div>
         <div class="leading-tight truncate">
           <div class="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-blue-700 transition truncate tracking-wide">LEADERS SCHOOL</div>
-          <div id="hdrBrandStudent" class="text-[10px] sm:text-[11px] font-bold text-blue-700 truncate">Matematika</div>
+          <div id="hdrBrandStudent" class="text-[11px] sm:text-xs font-bold text-blue-700 leading-tight whitespace-nowrap">Matematika</div>
         </div>
       </button>
 
@@ -749,9 +728,6 @@
 
     </div>
   </div>
-
-  <!-- STUDENT ANTI-SCREENSHOT WATERMARK -->
-  <div id="antiShotWatermark" class="hidden"></div>
 
   <!-- FOCUS-LOSS / APP-SWITCHER BLUR SHIELD -->
   <div id="blurShield" class="hidden fixed inset-0 z-[70] bg-slate-900/95 backdrop-blur-xl flex items-center justify-center p-6 text-center text-white">
@@ -3235,16 +3211,6 @@
 
       // Anti-screenshot & watermark protection for students (off for Admin)
       document.body.classList.toggle('protect-active', !adminOnly && !!currentUser);
-      const wm = document.getElementById('antiShotWatermark');
-      if (wm) {
-        if (!adminOnly && currentUser && currentUser.role === 'student') {
-          const label = `${currentUser.name || currentUser.login} · ${currentUser.login}`;
-          wm.innerHTML = Array.from({ length: 15 }, () => `<span>${label}</span>`).join('');
-          wm.classList.remove('hidden');
-        } else {
-          wm.classList.add('hidden');
-        }
-      }
     }
 
     let state = loadState();
