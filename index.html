@@ -213,6 +213,7 @@
           <div class="space-y-1">
             <div id="qSubtypeLabel" class="text-xs sm:text-sm font-extrabold text-blue-700">Savol:</div>
             <div id="qText" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed"></div>
+            <div id="qImageWrap" class="hidden pt-1"><img id="qImageEl" src="" alt="Savol rasmi" class="max-h-60 w-auto max-w-full mx-auto object-contain rounded-xl border border-slate-200 bg-white shadow-sm" /></div>
           </div>
 
           <!-- ANSWER AREA (MCQ or Input+4-Col Numpad) -->
@@ -274,18 +275,18 @@
           <i data-lucide="alert-circle" class="w-5 h-5"></i>
         </div>
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">Ogohlantirish: −3 ball</h3>
+          <h3 id="hintModalTitle" class="text-base font-extrabold text-slate-900">Ogohlantirish: −3 ball</h3>
         </div>
       </div>
       <p class="text-sm text-slate-600 leading-relaxed">
-        Maslahat olsangiz umumiy balingizdan <strong class="text-rose-600">3 ball olib tashlanadi</strong> va bu harakat tahlil boʻlimida qayd etiladi. Davom etasizmi?
+        Maslahat olsangiz umumiy balingizdan <strong id="hintModalPenalty" class="text-rose-600">3 ball olib tashlanadi</strong> va bu harakat tahlil boʻlimida qayd etiladi. Davom etasizmi?
       </p>
       <div class="flex gap-2">
         <button id="btnCancelHint" class="flex-1 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition">
           Bekor qilish
         </button>
         <button id="btnConfirmHint" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm transition shadow-sm">
-          Ha, koʻrish (−3)
+          <span id="hintConfirmBtnLbl">Ha, koʻrish (−3)</span>
         </button>
       </div>
     </div>
@@ -517,29 +518,8 @@
         </div>
       </div>
 
-      <!-- TAB 2: QUESTION BANK BROWSER (52 TOPICS × 200 QUESTIONS) -->
+      <!-- TAB 2: QUESTION BANK (WORD UPLOAD + CUSTOM QUESTIONS ONLY) -->
       <div id="panelTeacherBank" class="hidden space-y-2.5">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-          <select id="bankTopicSel" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 outline-none"></select>
-          <div class="flex gap-1">
-            <select id="bankDiffSel" class="flex-1 px-2 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 outline-none">
-              <option value="1">A — Oson (67 ta)</option>
-              <option value="2">B — Oʻrtacha (67 ta)</option>
-              <option value="3">C — Qiyin (66 ta)</option>
-            </select>
-            <select id="bankPageSel" class="w-24 px-2 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 outline-none">
-              <option value="0">1–20</option>
-              <option value="20">21–40</option>
-              <option value="40">41–60</option>
-              <option value="60">61–67</option>
-            </select>
-          </div>
-        </div>
-        <div id="bankList" class="space-y-2 max-h-[52dvh] overflow-y-auto pr-0.5"></div>
-      </div>
-
-      <!-- TAB 3: ADMIN PANEL (WORD .DOCX IMPORT + CLOUD SYNC) -->
-      <div id="panelTeacherAdmin" class="hidden space-y-3">
         <div class="rounded-xl border border-blue-200 bg-blue-50/50 p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <div class="text-xs font-extrabold text-blue-900 flex items-center gap-1.5">
@@ -554,6 +534,7 @@
               <option value="1">A — Oson</option>
               <option value="2">B — Oʻrtacha</option>
               <option value="3">C — Qiyin</option>
+              <option value="4">Test — 15 talik test</option>
             </select>
           </div>
           <label class="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl border-2 border-dashed border-blue-300 bg-white hover:bg-blue-50 cursor-pointer transition text-xs font-bold text-blue-700">
@@ -561,11 +542,13 @@
             <span id="wordFileLabel">Word (.docx) faylini tanlang</span>
             <input id="adminWordFile" type="file" accept=".docx,.txt" class="hidden" />
           </label>
+          <div id="wordImportStatus" class="hidden rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-800"></div>
           <textarea id="adminWordText" rows="4" placeholder="Savol: ...&#10;A) ...&#10;B) ...&#10;C) ...&#10;D) ...&#10;E) ...&#10;Javob: B&#10;Maslahat: Oddiy yoʻnalish...&#10;Yechim: 1-qadam...&#10;Yechim: 2-qadam..."
             class="w-full rounded-xl border border-slate-200 bg-white p-2 text-xs font-mono text-slate-800 outline-none focus:border-blue-500"></textarea>
           <button type="button" id="btnParseAndAddWord" class="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition shadow-sm">
             Savollarni bazaga qoʻshish
           </button>
+          <div id="wordPreviewList" class="hidden space-y-1.5 max-h-56 overflow-y-auto pt-1"></div>
         </div>
 
         <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 space-y-2">
@@ -589,6 +572,96 @@
               <input id="adminJsonFile" type="file" accept=".json" class="hidden" />
             </label>
           </div>
+        </div>
+
+
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200">
+          <div class="text-xs font-extrabold text-slate-800">Mavjud savollar (<span id="bankFilteredCount">0</span> ta)</div>
+          <button type="button" id="btnClearBankTopic" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[10px] font-bold">Mavzuni tozalash</button>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-2 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-slate-700">Mavzular boʻyicha savollar soni</span>
+            <button type="button" id="btnToggleAllCounts" class="text-[10px] font-bold text-blue-700 hover:underline">Barchasini koʻrsatish</button>
+          </div>
+          <div id="bankTopicCountsGrid" class="flex flex-wrap gap-1 max-h-28 overflow-y-auto"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+          <select id="bankTopicSel" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 outline-none"></select>
+          <select id="bankDiffSel" class="px-2 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 outline-none">
+            <option value="1">A — Oson</option>
+            <option value="2">B — Oʻrtacha</option>
+            <option value="3">C — Qiyin</option>
+            <option value="4">Test — 15 talik</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="bankSearchInp" type="search" placeholder="Savol, javob, maslahat yoki yechimdan qidirish..."
+              class="w-full pl-8 pr-7 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:border-blue-500" />
+            <button type="button" id="btnClearBankSearch" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 font-bold text-sm leading-none">×</button>
+          </div>
+          <select id="bankSearchScope" class="px-2 py-2 rounded-xl border border-slate-200 bg-white text-[11px] font-bold text-slate-700 outline-none shrink-0">
+            <option value="all">Barcha bazada</option>
+            <option value="topic">Shu mavzuda</option>
+          </select>
+        </div>
+        <div id="bankList" class="space-y-2 max-h-[45dvh] overflow-y-auto pr-0.5"></div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+            <span>Qoʻshilgan testlar</span>
+            <span id="customCountBadge" class="text-blue-700">0 ta</span>
+          </div>
+          <div id="adminCustomList" class="space-y-1 max-h-28 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: ADMIN PANEL (WORD .DOCX IMPORT + CLOUD SYNC) -->
+      <div id="panelTeacherAdmin" class="hidden space-y-3">
+
+
+        <!-- SCORING SETTINGS (Admin) -->
+        <div class="rounded-xl border border-amber-200 bg-amber-50/50 p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
+              <i data-lucide="sliders" class="w-4 h-4 text-amber-600"></i>
+              <span>Ball va jarima sozlamalari</span>
+            </div>
+            <span id="scoreRuleSavedBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Standart</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <label class="space-y-0.5">
+              <span class="font-bold text-slate-700">Maslahat jarimasi (−ball)</span>
+              <input id="cfgHintPen" type="number" min="0" max="50" class="w-full px-2 py-1.5 rounded-lg border border-amber-200 bg-white font-bold text-slate-900 outline-none focus:border-amber-500" />
+            </label>
+            <label class="space-y-0.5">
+              <span class="font-bold text-slate-700">Yechim / javob jarimasi (−ball)</span>
+              <input id="cfgSolPen" type="number" min="0" max="50" class="w-full px-2 py-1.5 rounded-lg border border-amber-200 bg-white font-bold text-slate-900 outline-none focus:border-amber-500" />
+            </label>
+          </div>
+          <div class="space-y-1">
+            <div class="text-[10px] font-bold text-emerald-700">Toʻgʻri javob ballari (+ball)</div>
+            <div class="grid grid-cols-4 gap-1.5 text-[10px]">
+              <label class="text-center"><span class="font-bold text-slate-600">A</span><input id="cfgPlus1" type="number" min="0" max="100" class="w-full mt-0.5 px-1.5 py-1 rounded border border-emerald-200 bg-white text-center font-bold outline-none" /></label>
+              <label class="text-center"><span class="font-bold text-slate-600">B</span><input id="cfgPlus2" type="number" min="0" max="100" class="w-full mt-0.5 px-1.5 py-1 rounded border border-emerald-200 bg-white text-center font-bold outline-none" /></label>
+              <label class="text-center"><span class="font-bold text-slate-600">C</span><input id="cfgPlus3" type="number" min="0" max="100" class="w-full mt-0.5 px-1.5 py-1 rounded border border-emerald-200 bg-white text-center font-bold outline-none" /></label>
+              <label class="text-center"><span class="font-bold text-slate-600">Test</span><input id="cfgPlus4" type="number" min="0" max="100" class="w-full mt-0.5 px-1.5 py-1 rounded border border-emerald-200 bg-white text-center font-bold outline-none" /></label>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="text-[10px] font-bold text-rose-700">Xato javob jarimalari (−ball)</div>
+            <div class="grid grid-cols-4 gap-1.5 text-[10px]">
+              <label class="text-center"><span class="font-bold text-slate-600">A</span><input id="cfgMinus1" type="number" min="0" max="100" class="w-full mt-0.5 px-1.5 py-1 rounded border border-rose-200 bg-white text-center font-bold outline-none" /></label>
+              <label class="text-center"><span class="font-bold text-slate-600">B</span><input id="cfgMinus2" type="number" min="0" max="100" class="w-full mt-0.5 px-1.5 py-1 rounded border border-rose-200 bg-white text-center font-bold outline-none" /></label>
+              <label class="text-center"><span class="font-bold text-slate-600">C</span><input id="cfgMinus3" type="number" min="0" max="100" class="w-full mt-0.5 px-1.5 py-1 rounded border border-rose-200 bg-white text-center font-bold outline-none" /></label>
+              <label class="text-center"><span class="font-bold text-slate-600">Test</span><input id="cfgMinus4" type="number" min="0" max="100" class="w-full mt-0.5 px-1.5 py-1 rounded border border-rose-200 bg-white text-center font-bold outline-none" /></label>
+            </div>
+          </div>
+          <button type="button" id="btnSaveScoreRules" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shadow-sm">
+            Ball sozlamalarini saqlash
+          </button>
         </div>
 
         <!-- STUDENT LOGIN / PASSWORD MANAGER -->
@@ -649,13 +722,7 @@
           </button>
         </div>
 
-        <div class="space-y-1">
-          <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-            <span>Qoʻshilgan testlar</span>
-            <span id="customCountBadge" class="text-blue-700">0 ta</span>
-          </div>
-          <div id="adminCustomList" class="space-y-1 max-h-28 overflow-y-auto"></div>
-        </div>
+
       </div>
     </div>
   </div>
@@ -798,6 +865,67 @@
     </div>
   </div>
 
+  <!-- EDIT QUESTION MODAL (Admin) -->
+  <div id="modalEditQuestion" class="hidden fixed inset-0 z-[55] bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-2xl space-y-3 max-h-[92dvh] overflow-y-auto fade-in">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Savolni tahrirlash</h3>
+          <div id="editQMeta" class="text-[11px] font-semibold text-blue-700"></div>
+        </div>
+        <button type="button" id="btnCloseEditQ" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-1">
+        <label class="text-[11px] font-bold text-slate-700">Savol matni</label>
+        <textarea id="editQText" rows="3" class="w-full rounded-xl border border-slate-200 focus:border-blue-500 outline-none p-2.5 text-sm text-slate-900"></textarea>
+      </div>
+      <div class="space-y-1.5 rounded-xl bg-slate-50 border border-slate-200 p-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <label class="text-[11px] font-bold text-slate-700">Rasm qoʻshish (ixtiyoriy)</label>
+          <button type="button" id="btnRemoveEditImg" class="hidden text-[10px] font-bold text-rose-600 hover:underline">Rasmni oʻchirish</button>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <label class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[11px] font-bold text-slate-700 cursor-pointer shrink-0">
+            <i data-lucide="image-plus" class="w-3.5 h-3.5 text-blue-600"></i>
+            <span>Fayldan tanlash</span>
+            <input id="editQImgFile" type="file" accept="image/*" class="hidden" />
+          </label>
+          <input id="editQImgUrl" type="url" placeholder="yoki rasm havolasi (https://...)" class="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] outline-none focus:border-blue-500" />
+        </div>
+        <div id="editQImgPreviewWrap" class="hidden pt-1">
+          <img id="editQImgPreview" src="" alt="Tanlangan rasm" class="max-h-36 w-auto max-w-full mx-auto object-contain rounded-lg border border-slate-200 bg-white" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <input id="editOptA" type="text" placeholder="A varianti" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:border-blue-500 outline-none" />
+        <input id="editOptB" type="text" placeholder="B varianti" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:border-blue-500 outline-none" />
+        <input id="editOptC" type="text" placeholder="C varianti" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:border-blue-500 outline-none" />
+        <input id="editOptD" type="text" placeholder="D varianti" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:border-blue-500 outline-none" />
+        <input id="editOptE" type="text" placeholder="E varianti" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:border-blue-500 outline-none" />
+        <div class="flex items-center gap-2">
+          <label class="text-[11px] font-bold text-emerald-700 shrink-0">Toʻgʻri:</label>
+          <select id="editCorrectLetter" class="flex-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2 py-1.5 text-xs font-extrabold text-emerald-800">
+            <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option>
+          </select>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="text-[11px] font-bold text-slate-700">Maslahat / Yordam (ixtiyoriy)</label>
+        <textarea id="editQHint" rows="2" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-amber-500"></textarea>
+      </div>
+      <div class="space-y-1">
+        <label class="text-[11px] font-bold text-slate-700">Batafsil ishlanishi (har qadam alohida qatorda)</label>
+        <textarea id="editQSteps" rows="3" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500"></textarea>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="btnCancelEditQ" class="flex-1 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm">Bekor qilish</button>
+        <button type="button" id="btnSaveEditQ" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-lg fade-in"></div>
 
@@ -882,7 +1010,7 @@
     ];
 
     const TIER_GOAL = 10;       // A: 10 -> B: 10 -> C: 10
-    const POOL_PER_TOPIC = 200; // 67 A + 67 B + 66 C = 200 unique questions per topic
+    const POOL_PER_TOPIC = 150; // 50 A + 50 B + 50 C = 150 randomized pool per topic
 
     // =========================================================================
     // 2. DETERMINISTIC MATH UTILITIES (GUARANTEED 200 UNIQUE PER TOPIC)
@@ -954,6 +1082,1071 @@
     //    k = 0..66 (A), 0..66 (B), 0..65 (C). Each topic produces authentic,
     //    strictly distinct questions for every (diff, k) pair!
     // =========================================================================
+    // =========================================================================
+    // 3B. MULTI-TEMPLATE DIVERSE VARIANT ENGINE (ALL 52 TOPICS × A/B/C)
+    //     Ensures every (topic, diff) serves 3-4 genuinely distinct problem
+    //     types instead of repeating the same template with swapped numbers.
+    //     Wrong answer  -> remediationLock serves SAME subKey (new numbers).
+    //     Right answer  -> avoidSubKey rotates to a DIFFERENT subKey!
+    // =========================================================================
+    function generateRichVariant(topicNum, diff, v, k, wrap) {
+      const m = Math.floor(k / 3) + 1;
+      const a = 2 + (k % 15);
+      const b = 3 + ((m + k) % 12);
+      const c = 2 + ((k * 3) % 9);
+
+      switch (topicNum) {
+        // ---------- 1-BLOK: NATURAL SONLAR ----------
+        case 1: {
+          if (diff === 1) {
+            if (v === 1) {
+              const digits = 2 + (k % 3); // 2, 3, or 4
+              const minN = Math.pow(10, digits - 1);
+              const maxN = Math.pow(10, digits) - 1;
+              const askEven = k % 2 === 0;
+              const ans = (maxN - minN + 1) / 2;
+              return wrap({
+                subtype: 'Juft va toq sonlar soni', subIdx: 1,
+                question: `Nechta ${digits} xonali ${askEven ? 'juft' : 'toq'} natural son mavjud?`,
+                answer: ans, traps: [maxN - minN + 1, ans - 1, ans + 1, maxN - minN],
+                hint: `Avval jami ${digits} xonali sonlar sonini toping, ularning yarmi juft, yarmi toq.`,
+                trap: 'Jami sonlarni 2 ga boʻlishni unutish.',
+                steps: [`Eng kichigi: ${minN}, eng kattasi: ${maxN}.`, `Jami: ${maxN} − ${minN} + 1 = ${maxN - minN + 1} ta.`, `${askEven ? 'Juft' : 'Toq'} sonlar: ${maxN - minN + 1} ÷ 2 = ${ans} ta.`],
+                tip: 'a dan b gacha (ikkala uchi ham kiradi) sonlar soni = b − a + 1.'
+              });
+            }
+            if (v === 2) {
+              const n = 20 + k * 3;
+              const x = 10 + (k % 15);
+              const y = x + 15 + (k % 20);
+              const ans = y - x + 1;
+              return wrap({
+                subtype: 'Oraliqdagi sonlar (chetlari bilan)', subIdx: 2,
+                question: `${x} dan ${y} gacha (${x} va ${y} ham kiradi) jami nechta natural son bor?`,
+                answer: ans, traps: [y - x, y - x - 1, ans + 1, ans - 2],
+                hint: 'Ikkala chetki son ham sanalgani uchun ayirmaga 1 ni qoʻshing.',
+                trap: `Faqat ${y} − ${x} = ${y - x} deb qoʻyish.`,
+                steps: [`${y} − ${x} = ${y - x}.`, `Chetki sonlar kirgani uchun: ${y - x} + 1 = ${ans} ta.`],
+                tip: '«Orasida» boʻlsa −1, «dan ... gacha (ikkisi ham kiradi)» boʻlsa +1.'
+              });
+            }
+            if (v === 3) {
+              const num = 105 + k * 14 + (k % 7);
+              const s = String(num);
+              const dSum = s.split('').reduce((p, ch) => p + Number(ch), 0);
+              return wrap({
+                subtype: 'Raqamlar yigʻindisi', subIdx: 3,
+                question: `${num} sonining barcha raqamlari yigʻindisini toping.`,
+                answer: dSum, traps: [dSum + 1, dSum - 1, dSum + 2, Number(s[0]) + Number(s[s.length - 1])],
+                hint: 'Har bir xonadagi raqamni alohida olib qoʻshib chiqing.',
+                trap: 'Raqamlardan birini qoldirib ketish.',
+                steps: [`Raqamlar: ${s.split('').join(' + ')}.`, `Yigʻindi: ${dSum}.`],
+                tip: 'Son bitta miqdor, raqam esa uni yozishda ishlatiladigan belgilardir (0–9).'
+              });
+            }
+          } else if (diff === 2) {
+            if (v === 1) {
+              const d1 = 1 + (k % 4), d2 = (d1 + 2 + (k % 3)) % 9 + 1;
+              const cnt = (k % 2 === 0) ? 2 : 3;
+              const total = cnt === 2 ? 2 * 2 : 4 * 4;
+              const nums = cnt === 2 ? 4 : 8;
+              const ans = 10 + (k % 40) * 2;
+              const start = 11 + (k % 15);
+              const end = start + 14 + (k % 12);
+              const ans2 = (end - start + 1) * 2;
+              return wrap({
+                subtype: 'Oraliqdagi raqamlar soni', subIdx: 1,
+                question: `${start} dan ${end} gacha barcha ikki xonali sonlarni yozish uchun nechta raqam kerak?`,
+                answer: ans2, traps: [end - start + 1, ans2 - 2, ans2 + 2, (end - start) * 2],
+                hint: 'Bu oraliqdagi barcha sonlar 2 xonali. Avval sonlar sonini topib, 2 ga koʻpaytiring.',
+                trap: 'Sonlar sonini topganda +1 ni unutish.',
+                steps: [`Sonlar soni: ${end} − ${start} + 1 = ${end - start + 1} ta.`, `Raqamlar soni: ${end - start + 1} × 2 = ${ans2} ta.`],
+                tip: 'Har bir ikki xonali son 2 ta raqamdan iborat.'
+              });
+            }
+            if (v === 2) {
+              const s = 10 + (k % 15);
+              const p1 = 12 + (k % 18); // pages starting from 1 with p1 <= 99 -> find pages from digits!
+              const twoDig = 15 + k;
+              const totalDigits = 9 + twoDig * 2;
+              const pages = 9 + twoDig;
+              return wrap({
+                subtype: 'Raqamlar soniga koʻra sahifa', subIdx: 2,
+                question: `Kitob sahifalarini 1 dan boshlab raqamlashda jami ${totalDigits} ta raqam ishlatildi. Kitob nechta sahifali?`,
+                answer: pages, traps: [Math.floor(totalDigits / 2), pages - 1, pages + 1, twoDig],
+                hint: 'Avval 1–9 sahifalar uchun 9 ta raqamni ayirib, qolganini 2 ga boʻling.',
+                trap: `Jami raqamni toʻgʻridan-toʻgʻri 2 ga boʻlish.`,
+                steps: [`1–9 sahifalarda 9 ta raqam bor.`, `Ikki xonali sahifalar uchun: ${totalDigits} − 9 = ${twoDig * 2} ta raqam.`, `Ikki xonali sahifalar: ${twoDig * 2} ÷ 2 = ${twoDig} ta.`, `Jami sahifa: 9 + ${twoDig} = ${pages}.`],
+                tip: 'Teskari masalada avval bir xonali 9 ta raqamni ayirib tashlang.'
+              });
+            }
+            if (v === 3) {
+              const d = 1 + (k % 8);
+              const n = 2 + (k % 3); // 2-digit or 3-digit
+              const ans = n === 2 ? 9 : 18;
+              const start = 10 + (k % 20), end = start + 29;
+              let cnt = 0;
+              for (let i = start; i <= end; i++) {
+                if (i % 10 === d) cnt++;
+              }
+              return wrap({
+                subtype: 'Berilgan raqam bilan tugaydigan sonlar', subIdx: 3,
+                question: `${start} dan ${end} gacha boʻlgan sonlar orasida (chetlari bilan) «${d}» raqami bilan tugaydigan nechta son bor?`,
+                answer: cnt, traps: [cnt + 1, cnt - 1, cnt + 2, 10],
+                hint: `Oxirgi raqami ${d} boʻlgan sonlar har 10 tada bir marta keladi.`,
+                trap: 'Chetki sonlardan birini tekshirmasdan tashlab ketish.',
+                steps: [`${start} dan ${end} gacha har oʻnlikda oxiri ${d} bilan tugaydigan 1 tadan son bor.`, `Jami soni: ${cnt} ta.`],
+                tip: 'Oraliqdagi eng birinchi va eng oxirgi mos sonni topib, 10 ga boʻling.'
+              });
+            }
+          } else {
+            if (v === 1) {
+              const pages = 110 + k * 3;
+              const ans = 9 + 180 + (pages - 99) * 3;
+              return wrap({
+                subtype: '3 xonali kitob sahifalarini raqamlash', subIdx: 1,
+                question: `1 dan ${pages} gacha boʻlgan barcha sahifalarni raqamlash uchun jami nechta raqam kerak?`,
+                answer: ans, traps: [ans - 9, ans + 3, pages * 3, 189 + (pages - 100) * 3],
+                hint: '1–9 (9 ta), 10–99 (180 ta) va 100 dan boshlab 3 xonali sonlarni alohida hisoblang.',
+                trap: '1–99 gacha 189 ta raqam ketishini adashtirish.',
+                steps: [`1–9: 9 × 1 = 9 ta.`, `10–99: 90 × 2 = 180 ta.`, `100–${pages}: ${pages - 99} × 3 = ${(pages - 99) * 3} ta.`, `Jami: 9 + 180 + ${(pages - 99) * 3} = ${ans} ta.`],
+                tip: '1–99 gacha doim 189 ta raqam ishlatiladi — buni yodlab oling.'
+              });
+            }
+            if (v === 2) {
+              const threeDig = 12 + k * 2;
+              const pages = 99 + threeDig;
+              const totalDigits = 189 + threeDig * 3;
+              return wrap({
+                subtype: 'Raqamlar soniga koʻra 3 xonali sahifa', subIdx: 2,
+                question: `Kitob sahifalarini raqamlashda jami ${totalDigits} ta raqam ishlatildi. Kitobda nechta sahifa bor?`,
+                answer: pages, traps: [pages - 1, pages + 1, threeDig, Math.floor(totalDigits / 3)],
+                hint: 'Avval 1–99 sahifalar uchun 189 ta raqamni ayiring, qolganini 3 ga boʻling.',
+                trap: '100-sahifani hisobda unutib 100 + ... qilib yuborish.',
+                steps: [`1–99 sahifalarda 189 ta raqam.`, `3 xonali sahifalar uchun: ${totalDigits} − 189 = ${threeDig * 3} ta.`, `3 xonali sahifalar soni: ${threeDig * 3} ÷ 3 = ${threeDig} ta.`, `Jami: 99 + ${threeDig} = ${pages} sahifa.`],
+                tip: '99 + (jami raqam − 189) ÷ 3 formulasi tez natija beradi.'
+              });
+            }
+            if (v === 3) {
+              const lim = 99 + (k % 10) * 10;
+              const d = 1 + (k % 9);
+              let cnt = 0;
+              for (let i = 1; i <= lim; i++) for (const ch of String(i)) if (Number(ch) === d) cnt++;
+              const ans = 9 + 180 + 0;
+              const qStr = `1 dan ${lim} gacha yozilgan barcha natural sonlar qatorida «${d}» raqami necha marta qatnashadi?`;
+              return wrap({
+                subtype: 'Raqam takrorlanishi (murakkab)', subIdx: 3,
+                question: qStr,
+                answer: cnt, traps: [cnt - 1, cnt + 1, cnt + 2, cnt - 2],
+                hint: `«${d}» raqamini birliklar, oʻnliklar va yuzliklar xonasida alohida sanang.`,
+                trap: `Yuzlar yoki oʻnlar xonasidagi takrorlarni tashlab ketish.`,
+                steps: [`1 dan ${lim} gacha barcha xonalarda «${d}» raqamini sanaymiz.`, `Natija: ${cnt} marta.`],
+                tip: '1–99 gacha noldan boshqa har bir raqam aynan 20 marta uchraydi.'
+              });
+            }
+          }
+        }
+
+        case 2: {
+          if (diff === 1) {
+            if (v === 1) {
+              const th = 1 + (k % 8), h = 2 + (k % 7), t = 1 + ((k * 3) % 8), o = 3 + (k % 6);
+              const num = th * 1000 + h * 100 + t * 10 + o;
+              const ans = th + h + t + o;
+              return wrap({
+                subtype: 'Xona raqamlari yigʻindisi', subIdx: 1,
+                question: `${num} sonida minglar va oʻnlar xonasi raqamlarining yigʻindisini toping.`,
+                answer: th + t, traps: [h + o, th + h, th * 1000 + t * 10, ans],
+                hint: 'Minglar (chapdan 1-chi) va oʻnlar (oʻngdan 2-chi) raqamlarini topib qoʻshing.',
+                trap: 'Raqamlar oʻrniga xona qiymatlarini qoʻshib yuborish.',
+                steps: [`Minglar xonasi: ${th}, oʻnlar xonasi: ${t}.`, `Yigʻindi: ${th} + ${t} = ${th + t}.`],
+                tip: 'Oʻngdan chapga: birlar, oʻnlar, yuzlar, minglar.'
+              });
+            }
+            if (v === 2) {
+              const a1 = 2 + (k % 7), a2 = 1 + (k % 8), a3 = 3 + (k % 6), a4 = 1 + ((k * 2) % 8);
+              const ans = a1 * 1000 + a2 * 100 + a3 * 10 + a4;
+              return wrap({
+                subtype: 'Yoyilgan shakldan son tuzish', subIdx: 2,
+                question: `${a1} ming + ${a2} yuz + ${a3} oʻn + ${a4} bir qaysi sonni bildiradi?`,
+                answer: ans, traps: [ans + 10, ans - 10, a1 * 1000 + a3 * 100 + a2 * 10 + a4, ans + 100],
+                hint: 'Har bir xonaga mos raqamni ketma-ket joylashtiring.',
+                trap: 'Xona birliklarini aralashtirib yozish.',
+                steps: [`${a1 * 1000} + ${a2 * 100} + ${a3 * 10} + ${a4} = ${ans}.`],
+                tip: 'Yuzlik yoki oʻnlik yoʻq boʻlsa, oʻrniga 0 yoziladi.'
+              });
+            }
+            if (v === 3) {
+              const base = 2000 + (k % 7) * 500 + (k % 9) * 10;
+              const ans = base + 1000;
+              return wrap({
+                subtype: 'Xonaga birlik qoʻshish', subIdx: 3,
+                question: `${base} sonini minglar xonasi boʻyicha 1 taga orttirsak, qaysi son hosil boʻladi?`,
+                answer: ans, traps: [base + 1, base + 10, base + 100, base + 2000],
+                hint: 'Minglar xonasini 1 taga orttirish — songa 1000 qoʻshish demakdir.',
+                trap: 'Songa 1 yoki 100 qoʻshib qoʻyish.',
+                steps: [`${base} + 1000 = ${ans}.`],
+                tip: 'Minglar xonasining vazni 1000 ga teng.'
+              });
+            }
+          } else if (diff === 2) {
+            if (v === 1) {
+              const d1 = 1 + (k % 3), d2 = 4 + (k % 3), d3 = 7 + (k % 3);
+              const maxN = d3 * 100 + d2 * 10 + d1;
+              const minN = d1 * 100 + d2 * 10 + d3;
+              const ans = maxN + minN;
+              return wrap({
+                subtype: 'Eng katta va eng kichik son yigʻindisi', subIdx: 1,
+                question: `${d1}, ${d2}, ${d3} raqamlaridan takrorlamay tuzilgan eng katta va eng kichik 3 xonali sonlar yigʻindisini toping.`,
+                answer: ans, traps: [maxN - minN, ans + 10, ans - 10, maxN],
+                hint: 'Eng katta son uchun kattadan kichikka, eng kichigi uchun kichikdan kattaga yozing.',
+                trap: 'Yigʻindi oʻrniga ayirmani topib qoʻyish.',
+                steps: [`Eng kattasi: ${maxN}, eng kichigi: ${minN}.`, `${maxN} + ${minN} = ${ans}.`],
+                tip: 'Agar raqamlar orasida 0 boʻlsa, eng kichik son 0 dan boshlanmaydi.'
+              });
+            }
+            if (v === 2) {
+              const d = 1 + (k % 9);
+              const two = d * 10 + (k % 8 + 1);
+              const ans = two * 10;
+              return wrap({
+                subtype: 'Oxiriga nol yozish', subIdx: 2,
+                question: `${two} sonining oʻng tomoniga 0 raqami yozildi. Son necha birlikka ortdi?`,
+                answer: ans - two, traps: [ans, two, ans - two + 10, two * 9 - 10],
+                hint: 'Oʻngga 0 yozilganda son 10 marta ortadi. Ayirmani toping.',
+                trap: 'Ortdi oʻrniga yangi sonning oʻzini yozish.',
+                steps: [`Yangi son: ${two} × 10 = ${ans}.`, `Farqi: ${ans} − ${two} = ${ans - two}.`],
+                tip: 'Son 10 marta ortganda 9 × (dastlabki son) birlikka oshadi.'
+              });
+            }
+            if (v === 3) {
+              const n = 23 + (k % 65);
+              const ans = n * 100 + 25;
+              return wrap({
+                subtype: 'Oʻngga raqam qoʻshish', subIdx: 3,
+                question: `Ikki xonali ${n} sonining oʻng tomoniga 25 yozilsa, hosil boʻlgan son dastlabkisidan qanchaga katta boʻladi?`,
+                answer: ans - n, traps: [ans, 25, n * 100, ans - n - 25],
+                hint: 'Oʻng tomonga 25 yozish — sonni 100 ga koʻpaytirib, 25 qoʻshish demak.',
+                trap: 'Yangi sonni dastlabkisidan ayirmay qoldirish.',
+                steps: [`Yangi son: ${ans}.`, `Farq: ${ans} − ${n} = ${ans - n}.`],
+                tip: 'Oʻngga 2 xonali son yozilsa, eski son 100 ga koʻpayadi.'
+              });
+            }
+          } else {
+            if (v === 1) {
+              const x = 1 + (k % 6), y = 2 + (k % 5);
+              const ans = (y * 100 + x) - (x * 100 + y);
+              const qStr = `Uch xonali sonning yuzlar va birlar xonasi oʻrni almashtirilganda u 99 ga ${k % 2 === 0 ? 'ortdi' : 'kamaydi'}. Agar yangi sonning yuzlar raqami 7 boʻlsa, dastlabki sonning yuzlar raqami nechaga teng?`;
+              const ans2 = k % 2 === 0 ? 6 : 8;
+              return wrap({
+                subtype: 'Xonalar oʻrnini almashtirish', subIdx: 1,
+                question: qStr,
+                answer: ans2, traps: [ans2 === 6 ? 8 : 6, 7, 5, 9],
+                hint: '100a + c va 100c + a ayirmasi 99(a − c) ga teng.',
+                trap: 'Ortdi va kamaydi soʻzlarini teskari tushunish.',
+                steps: [`Farq 99 ga teng boʻlgani uchun |c − a| = 1.`, `Yangi son 7 dan boshlanadi va u dastlabkisidan ${k % 2 === 0 ? 'katta' : 'kichik'}, demak a = ${ans2}.`],
+                tip: 'Yuzlar va birlar almashganda farq doim 99 ga karrali boʻladi.'
+              });
+            }
+            if (v === 2) {
+              const d = 1 + (k % 4);
+              const ans = d * 100 + 40;
+              return wrap({
+                subtype: 'Raqam oʻchirish masalasi', subIdx: 2,
+                question: `Uch xonali sonning oxiridagi 0 raqami oʻchirilganda son ${9 * (10 + k)} birlikka kamaydi. Dastlabki sonni toping.`,
+                answer: (10 + k) * 10, traps: [10 + k, (10 + k) * 10 + 10, (10 + k) * 10 - 10, (10 + k) * 9],
+                hint: 'Oxiridagi 0 oʻchirilsa son 10 marta kamayadi. Demak ayirma 9 qismga teng.',
+                trap: 'Yangi sonni (1 qismni) yozib qoʻyish.',
+                steps: [`9 qism = ${9 * (10 + k)}.`, `1 qism (yangi son) = ${10 + k}.`, `Dastlabki son: ${10 + k} × 10 = ${(10 + k) * 10}.`],
+                tip: '10x − x = 9x tenglamasi bunday masalalarni darhol yechadi.'
+              });
+            }
+            if (v === 3) {
+              const target = 200 + (k % 5) * 100;
+              const sum = 15 + (k % 10);
+              const ans = 2 * 100 + (sum - 2) * 1; // simple reverse: tens+ones=sum
+              const t1 = 1 + (k % 6), t2 = 2 + (k % 7);
+              const num = t1 * 10 + t2;
+              return wrap({
+                subtype: 'Ikki xonali sonni teskari yozish', subIdx: 3,
+                question: `Ikki xonali sonning raqamlari oʻrni almashtirilganda u ${9 * Math.abs((k % 5) + 1)} taga ortdi. Agar oʻnlar raqami 2 boʻlsa, birlar raqami nechaga teng?`,
+                answer: 2 + (k % 5) + 1, traps: [2 + (k % 5), 3 + (k % 5) + 1, (k % 5) + 1, 9],
+                hint: 'Ikki xonali son va uning teskarisi ayirmasi 9 ga karrali.',
+                trap: 'Farqni 9 ga boʻlishni unutish.',
+                steps: [`Raqamlar farqi: ${9 * ((k % 5) + 1)} ÷ 9 = ${(k % 5) + 1}.`, `Son ortgani uchun birlar raqami kattaroq: 2 + ${(k % 5) + 1} = ${2 + (k % 5) + 1}.`],
+                tip: '(10b + a) − (10a + b) = 9(b − a).'
+              });
+            }
+          }
+        }
+
+        case 3: {
+          if (diff === 1) {
+            if (v === 1) {
+              const num = 123 + k * 7;
+              const r = num % 10;
+              const ans = r >= 5 ? num + (10 - r) : num - r;
+              return wrap({
+                subtype: 'Oʻnlargacha yaxlitlash', subIdx: 1,
+                question: `${num} sonini oʻnlar xonasigacha yaxlitlang.`,
+                answer: ans, traps: [r >= 5 ? num - r : num + (10 - r), Math.round(num / 100) * 100, ans + 10, ans - 10],
+                hint: 'Birlar xonasi 5 yoki undan katta boʻlsa yuqoriga, aks holda pastga yaxlitlang.',
+                trap: 'Birlar raqamini unutib yuzlargacha yaxlitlab qoʻyish.',
+                steps: [`${num} da birlar raqami ${r}.`, `Yaxlitlangan qiymat: ${ans}.`],
+                tip: '5, 6, 7, 8, 9 → +1; 0, 1, 2, 3, 4 → oʻzgarmaydi.'
+              });
+            }
+            if (v === 2) {
+              const num = 1400 + k * 170;
+              const h = Math.floor((num % 1000) / 100);
+              const ans = h >= 5 ? (Math.floor(num / 1000) + 1) * 1000 : Math.floor(num / 1000) * 1000;
+              return wrap({
+                subtype: 'Minglargacha yaxlitlash', subIdx: 2,
+                question: `${num} sonini minglar xonasigacha yaxlitlang.`,
+                answer: ans, traps: [h >= 5 ? Math.floor(num / 1000) * 1000 : (Math.floor(num / 1000) + 1) * 1000, ans + 1000, ans - 1000, num],
+                hint: 'Minglardan keyingi yuzlar raqamiga qarang.',
+                trap: 'Oʻnlar yoki birlar raqamiga qarab yaxlitlash.',
+                steps: [`${num} da yuzlar xonasi ${h}.`, `Minglargacha yaxlitlasak: ${ans}.`],
+                tip: 'Qaysi xonagacha yaxlitlasak, undan keyingi 1-chi raqamga qaraymiz.'
+              });
+            }
+            if (v === 3) {
+              const base = (3 + (k % 6)) * 100;
+              const ans = base + 49;
+              return wrap({
+                subtype: 'Eng katta yaxlitlanuvchi son', subIdx: 3,
+                question: `Yuzlargacha yaxlitlaganda ${base} chiqadigan eng katta natural son nechaga teng?`,
+                answer: ans, traps: [base + 50, base + 45, base - 50, base + 99],
+                hint: 'Yuzlar oʻzgarmasligi uchun oʻnlar raqami eng koʻpi 4 boʻlishi mumkin.',
+                trap: `${base + 50} deb yozish (u ${base + 100} ga yaxlitlanadi!).`,
+                steps: [`Oʻnlar raqami 4, birlar raqami 9 boʻlishi kerak.`, `Eng katta son: ${ans}.`],
+                tip: `${base + 50} allaqachon ${base + 100} ga yaxlitlanadi.`
+              });
+            }
+          } else if (diff === 2) {
+            if (v === 1) {
+              const base = (4 + (k % 8)) * 100;
+              const ans = base - 50;
+              return wrap({
+                subtype: 'Eng kichik yaxlitlanuvchi son', subIdx: 1,
+                question: `Yuzlargacha yaxlitlaganda ${base} chiqadigan eng kichik natural son nechaga teng?`,
+                answer: ans, traps: [base - 49, base - 51, base + 50, base - 100],
+                hint: 'Yuqoriga yaxlitlanib chiqadigan eng kichik sonni toping (oʻnlar 5, birlar 0).',
+                trap: `${base - 49} yoki ${base - 51} deb olish.`,
+                steps: [`${base - 50} yuzlargacha yaxlitlanganda ${base} boʻladi.`, `${base - 51} esa ${base - 100} boʻlib qoladi. Javob: ${ans}.`],
+                tip: 'Yuzlargacha: [x − 50; x + 49] oraligʻi.'
+              });
+            }
+            if (v === 2) {
+              const n1 = 240 + k * 7, n2 = 310 + k * 5;
+              const r1 = Math.round(n1 / 100) * 100, r2 = Math.round(n2 / 100) * 100;
+              const ans = r1 + r2;
+              return wrap({
+                subtype: 'Yaxlitlab taqribiy hisoblash', subIdx: 2,
+                question: `${n1} va ${n2} sonlarini yuzlargacha yaxlitlab, hosil boʻlgan sonlar yigʻindisini toping.`,
+                answer: ans, traps: [n1 + n2, ans + 100, ans - 100, Math.round((n1 + n2) / 100) * 100 + 100],
+                hint: 'Avval har bir sonni alohida yuzlargacha yaxlitlang, soʻng qoʻshing.',
+                trap: 'Avval qoʻshib, keyin yaxlitlash baʼzan boshqa javob beradi.',
+                steps: [`${n1} ≈ ${r1}.`, `${n2} ≈ ${r2}.`, `Yigʻindi: ${r1} + ${r2} = ${ans}.`],
+                tip: 'Shartda «sonlarni yaxlitlab qoʻshing» deyilsa, yaxlitlash birinchi bajariladi.'
+              });
+            }
+            if (v === 3) {
+              const base = (2 + (k % 7)) * 10;
+              return wrap({
+                subtype: 'Nechta son yaxlitlanadi', subIdx: 3,
+                question: `Oʻnlargacha yaxlitlanganda ${base} chiqadigan jami nechta natural son bor?`,
+                answer: 10, traps: [9, 11, 8, 5],
+                hint: `${base - 5} dan ${base + 4} gacha barcha sonlarni sanang.`,
+                trap: '5 ni chetlab oʻtib 9 ta deb yozish.',
+                steps: [`Oraliq: ${base - 5} dan ${base + 4} gacha.`, `Soni: (${base + 4}) − (${base - 5}) + 1 = 10 ta.`],
+                tip: 'Oʻnlargacha yaxlitlaganda har doim 10 ta son mos keladi.'
+              });
+            }
+          } else {
+            if (v === 1) {
+              const x = (2 + (k % 5)) * 100;
+              const y = (3 + (k % 4)) * 100;
+              const maxSum = (x + 49) + (y + 49);
+              return wrap({
+                subtype: 'Yaxlitlangan ikki son maksimumi', subIdx: 1,
+                question: `Yuzlargacha yaxlitlaganda ${x} va ${y} chiqadigan ikki natural son yigʻindisining eng katta qiymatini toping.`,
+                answer: maxSum, traps: [x + y, maxSum + 2, maxSum - 1, maxSum + 100],
+                hint: 'Har ikki son uchun eng katta mumkin boʻlgan qiymatlarni olib qoʻshing.',
+                trap: 'Ikkala sonni x+50 qilib olish.',
+                steps: [`1-son koʻpi bilan ${x + 49}, 2-son koʻpi bilan ${y + 49}.`, `Maksimal yigʻindi: ${maxSum}.`],
+                tip: 'Yigʻindi maksimal boʻlishi uchun ikkala qoʻshiluvchi ham maksimal boʻlishi shart.'
+              });
+            }
+            if (v === 2) {
+              const base = (3 + (k % 6)) * 1000;
+              const ans = (base + 499) - (base - 500);
+              return wrap({
+                subtype: 'Minglargacha yaxlitlanganlar farqi', subIdx: 2,
+                question: `Minglargacha yaxlitlaganda ${base} chiqadigan eng katta va eng kichik natural sonlar ayirmasini toping.`,
+                answer: ans, traps: [1000, 998, 500, 900],
+                hint: `Eng kattasi ${base + 499}, eng kichigi ${base - 500}.`,
+                trap: 'Ayirmani 1000 deb qoʻyish.',
+                steps: [`${base + 499} − ${base - 500} = ${ans}.`],
+                tip: 'Bu ayirma doim 999 ga teng (jami 1000 ta son bor).'
+              });
+            }
+            if (v === 3) {
+              const base = (5 + (k % 4)) * 100;
+              const n = 2 + (k % 3);
+              const ans = (base - 50) * n;
+              return wrap({
+                subtype: 'Yaxlitlangan sonlar minimumi', subIdx: 3,
+                question: `Yuzlargacha yaxlitlanganda ${base} chiqadigan ${n} ta natural son yigʻindisining eng kichik qiymatini toping.`,
+                answer: ans, traps: [base * n, (base - 49) * n, ans - 1, ans + 50],
+                hint: `Har bir son eng kamida ${base - 50} ga teng boʻlishi mumkin.`,
+                trap: 'Sonlarni bir xil boʻlolmaydi deb oʻylash (shartda har xil deyilmagan).',
+                steps: [`Eng kichik qiymat: ${base - 50}.`, `${n} ta sonning eng kichik yigʻindisi: ${base - 50} × ${n} = ${ans}.`],
+                tip: '«Turli» soʻzi boʻlmasa, sonlar bir xil boʻlishi mumkin.'
+              });
+            }
+          }
+        }
+
+        case 4: { // Rim raqamlari already has high variety, add extra conversions
+          if (diff === 1 && v === 1) {
+            const n = 14 + k * 2;
+            const r = toRoman(n);
+            return wrap({
+              subtype: 'Rim raqamini oʻqish', subIdx: 1,
+              question: `${r} rim raqami qaysi sonni bildiradi?`,
+              answer: n, traps: [n + 1, n - 1, n + 2, n - 2],
+              hint: 'Katta belgidan oldin kichigi kelsa ayiriladi, keyin kelsa qoʻshiladi.',
+              trap: 'IV yoki IX ni qoʻshib yuborish.',
+              steps: [`${r} = ${n}.`],
+              tip: 'I=1, V=5, X=10, L=50, C=100, D=500, M=1000.'
+            });
+          }
+          return null;
+        }
+
+        case 5: {
+          if (diff === 1) {
+            if (v === 1) {
+              const p1 = 10 + k * 2, p2 = p1 + 14 + (k % 10);
+              const mid = (p1 + p2) / 2;
+              return wrap({
+                subtype: 'Kesmaning oʻrtasi', subIdx: 1,
+                question: `Son nurida A(${p1}) va B(${p2}) nuqtalari berilgan. AB kesma oʻrtasining koordinatasini toping.`,
+                answer: mid, traps: [p2 - p1, mid + 1, mid - 1, p1 + p2],
+                hint: 'Ikkala koordinatani qoʻshib, 2 ga boʻling.',
+                trap: 'Oʻrta nuqta oʻrniga kesma uzunligini topish.',
+                steps: [`(${p1} + ${p2}) ÷ 2 = ${p1 + p2} ÷ 2 = ${mid}.`],
+                tip: 'Oʻrta nuqta = (A + B) ÷ 2.'
+              });
+            }
+            if (v === 2) {
+              const p = 20 + k * 3, d = 7 + (k % 12);
+              const right = p + d;
+              return wrap({
+                subtype: 'Oʻngga siljitish', subIdx: 2,
+                question: `Son nurida A(${p}) nuqtadan oʻng tomonga ${d} birlik siljisak, qaysi nuqtaga kelamiz?`,
+                answer: right, traps: [p - d, right + 1, right - 1, d],
+                hint: 'Oʻng tomonga siljishda koordinataga birlik qoʻshiladi.',
+                trap: 'Qoʻshish oʻrniga ayirish.',
+                steps: [`${p} + ${d} = ${right}.`],
+                tip: 'Oʻngga → (+), chapga → (−).'
+              });
+            }
+            if (v === 3) {
+              const p = 30 + k * 2, d = 6 + (k % 15);
+              const left = p - d;
+              return wrap({
+                subtype: 'Chapga siljitish', subIdx: 3,
+                question: `Son nurida M(${p}) nuqtadan chap tomonga ${d} birlik siljisak, qaysi koordinataga boramiz?`,
+                answer: left, traps: [p + d, left + 1, left - 1, d],
+                hint: 'Chap tomonga siljishda koordinatadan ayiramiz.',
+                trap: 'Ayirish oʻrniga qoʻshish.',
+                steps: [`${p} − ${d} = ${left}.`],
+                tip: 'Chapga qarab sonlar kamayadi.'
+              });
+            }
+          } else if (diff === 2) {
+            if (v === 1) {
+              const p = 15 + k * 2, dist = 6 + (k % 9);
+              return wrap({
+                subtype: 'Kesma uchini topish', subIdx: 1,
+                question: `A(${p}) nuqta va B nuqta orasidagi masofa ${dist} ga teng. Agar B nuqta A dan oʻngda boʻlsa, AB kesma oʻrtasi koordinatasini toping.`,
+                answer: p + dist / 2, traps: [p + dist, p - dist / 2, p + dist + 1, dist / 2],
+                hint: 'Oʻrta nuqta A dan oʻngda masofaning yarmiga teng uzoqlikda.',
+                trap: 'B nuqtaning oʻzini yozib qoʻyish.',
+                steps: [`Yarmi: ${dist} ÷ 2 = ${dist / 2}.`, `Oʻrta nuqta: ${p} + ${dist / 2} = ${p + dist / 2}.`],
+                tip: 'Faqat butun natija chiqishini tekshirib oling.'
+              });
+            }
+            if (v === 2) {
+              const ab = 10 + k * 2, bc = 6 + (k % 15);
+              return wrap({
+                subtype: 'Kesmani boʻlaklarga qoʻshish', subIdx: 2,
+                question: `Toʻgʻri chiziqda B nuqta A va C orasida joylashgan. AB = ${ab} sm, BC = ${bc} sm boʻlsa, AC kesma uzunligi nechaga teng?`,
+                answer: ab + bc, traps: [Math.abs(ab - bc), ab + bc + 2, ab + bc - 2, ab * 2],
+                hint: 'B orasida boʻlgani uchun boʻlaklarni qoʻshing.',
+                trap: 'Qoʻshish oʻrniga ayirish.',
+                steps: [`AC = AB + BC = ${ab} + ${bc} = ${ab + bc} sm.`],
+                tip: 'Nuqtalarning ketma-ketligini chizma qilib chizib oling.'
+              });
+            }
+            if (v === 3) {
+              const segs = 3 + (k % 6);
+              const total = segs * (4 + (k % 5));
+              const unit = total / segs;
+              return wrap({
+                subtype: 'Teng boʻlaklarga boʻlish', subIdx: 3,
+                question: `Uzunligi ${total} sm boʻlgan kesma ${segs} ta teng boʻlakka boʻlindi. 2 ta boʻlakning umumiy uzunligini toping.`,
+                answer: unit * 2, traps: [unit, unit * 3, total - unit, segs * 2],
+                hint: 'Avval 1 ta boʻlak uzunligini toping, keyin 2 ga koʻpaytiring.',
+                trap: 'Faqat 1 ta boʻlakni yozish.',
+                steps: [`1 boʻlak: ${total} ÷ ${segs} = ${unit} sm.`, `2 boʻlak: ${unit} × 2 = ${unit * 2} sm.`],
+                tip: 'Oldin 1 qismni topib oling.'
+              });
+            }
+          } else {
+            if (v === 1) {
+              const a0 = 2 + (k % 5), b0 = a0 + 6 + (k % 5);
+              const c0 = b0 + (b0 - a0) * 2;
+              return wrap({
+                subtype: 'Proportsional nuqtalar', subIdx: 1,
+                question: `Son nurida A(${a0}), B(${b0}) va C nuqtalar shu tartibda joylashgan. Agar BC masofa AB dan 2 marta katta boʻlsa, C nuqta koordinatasini toping.`,
+                answer: c0, traps: [b0 + (b0 - a0), c0 + 2, c0 - 2, (b0 - a0) * 2],
+                hint: 'Avval AB masofani toping, uni 2 ga koʻpaytirib B ga qoʻshing.',
+                trap: 'BC uzunligini B ga qoʻshmay qoldirish.',
+                steps: [`AB = ${b0} − ${a0} = ${b0 - a0}.`, `BC = 2 × ${b0 - a0} = ${(b0 - a0) * 2}.`, `C = ${b0} + ${(b0 - a0) * 2} = ${c0}.`],
+                tip: 'Koordinata topishda doim oldingi nuqtaga masofani qoʻshing.'
+              });
+            }
+            if (v === 2) {
+              const pts = 4 + (k % 7);
+              const ans = (pts * (pts - 1)) / 2;
+              return wrap({
+                subtype: 'Kesmalar sonini sanash', subIdx: 2,
+                question: `Toʻgʻri chiziqda ${pts} ta nuqta belgilangan. Ular yordamida jami nechta kesma hosil qilish mumkin?`,
+                answer: ans, traps: [pts - 1, pts * 2, ans + 1, pts * (pts - 1)],
+                hint: 'Har 2 ta nuqta bitta kesma beradi: n × (n − 1) ÷ 2.',
+                trap: '2 ga boʻlishni unutish.',
+                steps: [`Kesmalar soni: ${pts} × ${pts - 1} ÷ 2 = ${ans} ta.`],
+                tip: 'n ta nuqtadan n(n−1)/2 ta kesma chiqadi.'
+              });
+            }
+            if (v === 3) {
+              const step = 3 + (k % 6);
+              const n1 = 10 + (k % 8), n2 = n1 + step * (3 + (k % 4));
+              return wrap({
+                subtype: 'Nuqtadan qadamlab sakrash', subIdx: 3,
+                question: `Kenguru son nurida ${n1} nuqtadan boshlab oʻngga har sakrashda ${step} birlik siljiydi. Nechta sakrashdan soʻng ${n2} nuqtaga yetadi?`,
+                answer: (n2 - n1) / step, traps: [(n2 - n1) / step + 1, (n2 - n1) / step - 1, n2 - n1, Math.floor(n2 / step)],
+                hint: 'Avval umumiy masofani toping, keyin bitta sakrash uzunligiga boʻling.',
+                trap: 'Boshlangʻich nuqtani ayirmaslik.',
+                steps: [`Masofa: ${n2} − ${n1} = ${n2 - n1}.`, `Sakrashlar: ${n2 - n1} ÷ ${step} = ${(n2 - n1) / step}.`],
+                tip: 'Sakrashlar soni = (Oxirgi − Boshlangʻich) ÷ Qadam.'
+              });
+            }
+          }
+        }
+
+        case 6: {
+          if (diff === 1) {
+            if (v === 1) {
+              const x = 1 + (k % 12), y = 2 + ((k * 2) % 11);
+              return wrap({
+                subtype: 'Koordinatalar yigʻindisi', subIdx: 1,
+                question: `Tekislikda A(${x}; ${y}) nuqta berilgan. Uning OX (abssissa) oʻqidan masofasi nechaga teng?`,
+                answer: y, traps: [x, x + y, Math.abs(x - y), y + 1],
+                hint: 'OX oʻqidan masofa — nuqtaning ikkinchi (y) koordinatasiga teng.',
+                trap: 'x va y koordinatalarni almashtirib qoʻyish.',
+                steps: [`OX oʻqidan vertikal masofa = y = ${y}.`],
+                tip: 'OX dan masofa = |y|, OY dan masofa = |x|.'
+              });
+            }
+            if (v === 2) {
+              const x = 2 + (k % 11), y = 1 + ((k * 3) % 10);
+              return wrap({
+                subtype: 'OY oʻqidan masofa', subIdx: 2,
+                question: `Tekislikda B(${x}; ${y}) nuqta berilgan. Uning OY (ordinata) oʻqidan masofasi nechaga teng?`,
+                answer: x, traps: [y, x + y, Math.abs(x - y), x + 1],
+                hint: 'OY oʻqidan masofa — nuqtaning birinchi (x) koordinatasiga teng.',
+                trap: 'x oʻrniga y ni olish.',
+                steps: [`OY oʻqidan gorizontal masofa = x = ${x}.`],
+                tip: 'Birinchi son chap-oʻng (x), ikkinchi son past-yuqori (y).'
+              });
+            }
+            if (v === 3) {
+              const x = 1 + (k % 9), y = 2 + (k % 8);
+              return wrap({
+                subtype: 'Boshlanishdan yoʻl (Manhetten)', subIdx: 3,
+                question: `Nuqta (0; 0) dan (${x}; ${y}) nuqtaga faqat oʻngga va yuqoriga yurib bordi. Jami necha birlik yoʻl bosdi?`,
+                answer: x + y, traps: [x * y, Math.abs(x - y), x + y + 1, x + y - 1],
+                hint: 'Oʻngga yurilgan masofa (x) va yuqoriga yurilgan masofani (y) qoʻshing.',
+                trap: 'Koordinatalarni koʻpaytirib yuborish.',
+                steps: [`Oʻngga: ${x}, yuqoriga: ${y}.`, `Jami: ${x} + ${y} = ${x + y}.`],
+                tip: 'Setka boʻylab eng qisqa yoʻl = Δx + Δy.'
+              });
+            }
+          } else if (diff === 2) {
+            if (v === 1) {
+              const w = 3 + (k % 8), h = 2 + (k % 7);
+              const x1 = 1 + (k % 5), y1 = 1 + (k % 4);
+              const ans = 2 * (w + h);
+              return wrap({
+                subtype: 'Toʻgʻri toʻrtburchak perimetri', subIdx: 1,
+                question: `Uchlari A(${x1}; ${y1}), B(${x1 + w}; ${y1}), C(${x1 + w}; ${y1 + h}), D(${x1}; ${y1 + h}) boʻlgan toʻgʻri toʻrtburchak perimetrini toping.`,
+                answer: ans, traps: [w * h, w + h, ans + 2, ans - 2],
+                hint: 'Gorizontal tomon Δx, vertikal tomon Δy ga teng.',
+                trap: 'Perimetr oʻrniga yuzani (w × h) hisoblab qoʻyish.',
+                steps: [`Eni: ${w}, boʻyi: ${h}.`, `P = 2 × (${w} + ${h}) = ${ans}.`],
+                tip: 'P = 2(a + b), S = a × b.'
+              });
+            }
+            if (v === 2) {
+              const x1 = 1 + (k % 6), y1 = 2 + (k % 5), x2 = x1 + 4 + (k % 5), y2 = y1 + 3 + (k % 6);
+              const ans = (x2 - x1) + (y2 - y1);
+              return wrap({
+                subtype: 'Setka boʻylab eng qisqa masofa', subIdx: 2,
+                question: `Koordinata tekisligida A(${x1}; ${y1}) dan B(${x2}; ${y2}) gacha faqat kataklar chizigʻi boʻylab eng qisqa yoʻl uzunligini toping.`,
+                answer: ans, traps: [(x2 - x1) * (y2 - y1), ans + 1, ans - 1, x2 + y2],
+                hint: 'x boʻyicha farq va y boʻyicha farqni qoʻshing.',
+                trap: 'Boshlangʻich nuqtani ayirmaslik.',
+                steps: [`Δx = ${x2} − ${x1} = ${x2 - x1}.`, `Δy = ${y2} − ${y1} = ${y2 - y1}.`, `Jami: ${ans}.`],
+                tip: 'Eng qisqa yoʻl = (x₂ − x₁) + (y₂ − y₁).'
+              });
+            }
+            if (v === 3) {
+              const x1 = 2 + (k % 6) * 2, y1 = 2 + (k % 5) * 2;
+              const x2 = x1 + 4, y2 = y1 + 6;
+              return wrap({
+                subtype: 'Kesma oʻrtasining yigʻindisi', subIdx: 3,
+                question: `A(${x1}; ${y1}) va B(${x2}; ${y2}) nuqtalar orasidagi oʻrta nuqta M(x; y) boʻlsa, x + y qiymatini toping.`,
+                answer: (x1 + x2) / 2 + (y1 + y2) / 2, traps: [x1 + x2 + y1 + y2, (x2 - x1) + (y2 - y1), (x1 + x2) / 2, (y1 + y2) / 2],
+                hint: 'Oʻrta nuqtaning x va y koordinatalarini alohida toping.',
+                trap: 'Koordinatalarni 2 ga boʻlishni unutish.',
+                steps: [`x = (${x1} + ${x2}) ÷ 2 = ${(x1 + x2) / 2}.`, `y = (${y1} + ${y2}) ÷ 2 = ${(y1 + y2) / 2}.`, `x + y = ${(x1 + x2) / 2 + (y1 + y2) / 2}.`],
+                tip: 'Oʻrta nuqta = ((x₁+x₂)/2 ; (y₁+y₂)/2).'
+              });
+            }
+          } else {
+            if (v === 1) {
+              const w = 4 + (k % 7), h = 3 + (k % 6);
+              return wrap({
+                subtype: 'Koordinata uchburchak yuzasi', subIdx: 1,
+                question: `Uchlari O(0; 0), A(${w * 2}; 0) va B(0; ${h}) boʻlgan toʻgʻri burchakli uchburchak yuzasini toping.`,
+                answer: w * h, traps: [w * h * 2, w * 2 + h, w * h + 1, w * h - 1],
+                hint: 'Katetlari koordinata oʻqlarida yotadi: S = (a × b) ÷ 2.',
+                trap: '2 ga boʻlishni unutish.',
+                steps: [`Katetlar: ${w * 2} va ${h}.`, `S = (${w * 2} × ${h}) ÷ 2 = ${w * h}.`],
+                tip: 'Uchburchak yuzasi = asos × balandlik ÷ 2.'
+              });
+            }
+            if (v === 2) {
+              const x = 1 + (k % 8), y = 2 + (k % 7);
+              const ans = x + 3 + (y + 4);
+              return wrap({
+                subtype: 'Ketma-ket siljitish', subIdx: 2,
+                question: `Robot (${x}; ${y}) nuqtadan 5 birlik oʻngga, 2 birlik chapga, 6 birlik yuqoriga va 2 birlik pastga yurdi. Yakuniy nuqta koordinatalari yigʻindisini toping.`,
+                answer: ans, traps: [ans + 2, ans - 2, x + y + 15, x + y],
+                hint: 'Oʻngga (+), chapga (−), yuqoriga (+), pastga (−) hisoblang.',
+                trap: 'Chapga va pastga yurilganini qoʻshib yuborish.',
+                steps: [`x = ${x} + 5 − 2 = ${x + 3}.`, `y = ${y} + 6 − 2 = ${y + 4}.`, `x + y = ${ans}.`],
+                tip: 'Qarama-qarshi yoʻnalishlar bir-birini ayiradi.'
+              });
+            }
+            if (v === 3) {
+              const s = 2 + (k % 8);
+              const ans = s * s;
+              return wrap({
+                subtype: 'Kvadrat yuzasi', subIdx: 3,
+                question: `Kvadratning ikki qoʻshni uchi A(2; 3) va B(${2 + s}; 3) nuqtalarda joylashgan. Kvadrat yuzasini toping.`,
+                answer: ans, traps: [4 * s, s * 2, ans + s, ans - s],
+                hint: 'AB kesma kvadratning tomoniga teng.',
+                trap: 'Yuza oʻrniga perimetr (4a) topish.',
+                steps: [`Tomoni: (${2 + s}) − 2 = ${s}.`, `Yuzasi: ${s} × ${s} = ${ans}.`],
+                tip: 'Kvadrat yuzasi = a × a.'
+              });
+            }
+          }
+        }
+
+        // ---------- 2-BLOK: AMALLAR (7..12) ----------
+        case 7: {
+          if (v === 1) {
+            const x = 100 + k * 7, y = 99 + (k % 5) * 10;
+            return wrap({
+              subtype: 'Yaxlit son bilan qoʻshish', subIdx: 1,
+              question: `Qulay usul bilan hisoblang: ${x} + ${y} + ${101 - (k % 5) * 10}`,
+              answer: x + 200, traps: [x + 199, x + 201, x + 100, x + 210],
+              hint: 'Oxirgi ikki sonni birinchi qoʻshsangiz, 200 chiqadi.',
+              trap: 'Tartib bilan qoʻshib xato qilish.',
+              steps: [`${y} + ${101 - (k % 5) * 10} = 200.`, `${x} + 200 = ${x + 200}.`],
+              tip: 'Yigʻindisi 100, 200, 1000 boʻladigan juftlarni birlashtiring.'
+            });
+          }
+          if (v === 2) {
+            const n = 20 + (k % 25);
+            const sum = (n * (n + 1)) / 2;
+            return wrap({
+              subtype: 'Gauss yigʻindisi', subIdx: 2,
+              question: `1 + 2 + 3 + ... + ${n} yigʻindini qulay usul bilan toping.`,
+              answer: sum, traps: [sum - n, sum + n, n * n, Math.floor(sum / 2)],
+              hint: 'Birinchi va oxirgi sonni qoʻshib, juftlar soniga koʻpaytiring: n(n+1)/2.',
+              trap: '2 ga boʻlishni unutish.',
+              steps: [`${n} × ${n + 1} ÷ 2 = ${sum}.`],
+              tip: 'Gauss formulasi: 1 + 2 + ... + n = n(n + 1) ÷ 2.'
+            });
+          }
+          if (v === 3) {
+            const base = 500 + k * 15, s1 = 120 + (k % 40), s2 = 80 - (k % 40);
+            return wrap({
+              subtype: 'Qavsdagi ayirma', subIdx: 3,
+              question: `Hisoblang: ${base} − (${s1} + ${s2})`,
+              answer: base - 200, traps: [base - s1 + s2, base + 200, base - 190, base - 210],
+              hint: 'Avval qavs ichini qoʻshing: chiqadigan son juda qulay!',
+              trap: 'Qavsni ochganda ishorani unutish.',
+              steps: [`${s1} + ${s2} = 200.`, `${base} − 200 = ${base - 200}.`],
+              tip: 'a − (b + c) = a − b − c.'
+            });
+          }
+        }
+
+        case 8: {
+          if (v === 1) {
+            const x = 15 + k * 2;
+            return wrap({
+              subtype: 'Taqsimot qonuni', subIdx: 1,
+              question: `Qulay usulda hisoblang: ${x} × 37 + ${x} × 63`,
+              answer: x * 100, traps: [x * 90, x * 110, x * 63, x * 100 + x],
+              hint: `Umumiy koʻpaytuvchi ${x} ni qavs tashqarisiga chiqaring.`,
+              trap: 'Qoʻshishni bajarish oʻrniga ikkalasini alohida koʻpaytirib xato qilish.',
+              steps: [`${x} × (37 + 63) = ${x} × 100 = ${x * 100}.`],
+              tip: 'a·b + a·c = a·(b + c).'
+            });
+          }
+          if (v === 2) {
+            const x = 12 + (k % 30);
+            return wrap({
+              subtype: '25 va 4 bilan koʻpaytirish', subIdx: 2,
+              question: `Qulay usulda hisoblang: 25 × ${x} × 4`,
+              answer: x * 100, traps: [x * 50, x * 25, x * 100 + 25, x * 10],
+              hint: 'Avval 25 × 4 = 100 ni hisoblang.',
+              trap: 'Tartib bilan koʻpaytirib vaqt yoʻqotish.',
+              steps: [`(25 × 4) × ${x} = 100 × ${x} = ${x * 100}.`],
+              tip: '25×4=100, 125×8=1000.'
+            });
+          }
+          if (v === 3) {
+            const x = 11 + (k % 20), p = 99;
+            return wrap({
+              subtype: '99 ga koʻpaytirish', subIdx: 3,
+              question: `Hisoblang: ${x} × ${p}`,
+              answer: x * p, traps: [x * 100, x * 98, x * 100 + x, x * 99 + 1],
+              hint: '99 ni (100 − 1) deb yozing: x × 100 − x.',
+              trap: 'x ni ayirish oʻrniga qoʻshib yuborish.',
+              steps: [`${x} × 100 − ${x} = ${x * 100} − ${x} = ${x * p}.`],
+              tip: '99 = 100 − 1.'
+            });
+          }
+        }
+
+        case 9: {
+          if (v === 1) {
+            const div = 5 + (k % 9), q = 6 + (k % 12), r = 1 + (k % (div - 1));
+            return wrap({
+              subtype: 'Boʻlinuvchini topish', subIdx: 1,
+              question: `Sonni ${div} ga boʻlganda boʻlinma ${q}, qoldiq ${r} chiqdi. Bu son nechaga teng?`,
+              answer: div * q + r, traps: [div * q, div * q - r, div * (q + 1), div * r + q],
+              hint: 'Boʻlinuvchi = boʻluvchi × boʻlinma + qoldiq.',
+              trap: 'Qoldiqni qoʻshishni unutish.',
+              steps: [`${div} × ${q} + ${r} = ${div * q + r}.`],
+              tip: 'Qoldiq doim boʻluvchidan kichik boʻladi.'
+            });
+          }
+          if (v === 2) {
+            const div = 7 + (k % 14);
+            return wrap({
+              subtype: 'Eng katta qoldiq', subIdx: 2,
+              question: `Natural sonni ${div} ga boʻlganda chiqishi mumkin boʻlgan eng katta qoldiq nechaga teng?`,
+              answer: div - 1, traps: [div, div - 2, div + 1, 1],
+              hint: 'Qoldiq har doim boʻluvchidan kamida 1 taga kichik.',
+              trap: `Boʻluvchining oʻzini (${div}) yozib qoʻyish.`,
+              steps: [`Eng katta qoldiq = ${div} − 1 = ${div - 1}.`],
+              tip: 'r < b, demak eng katta qoldiq b − 1.'
+            });
+          }
+          if (v === 3) {
+            const div = 4 + (k % 8), q = 5 + (k % 10);
+            return wrap({
+              subtype: 'Eng katta boʻlinuvchi', subIdx: 3,
+              question: `Sonni ${div} ga boʻlganda boʻlinma ${q} chiqdi. Bunday sonlarning eng kattasi nechaga teng?`,
+              answer: div * q + (div - 1), traps: [div * q, div * q + div, div * q + 1, div * (q - 1)],
+              hint: 'Eng katta boʻlinuvchi uchun eng katta qoldiqni (boʻluvchi − 1) oling.',
+              trap: 'Qoldiqni 0 yoki boʻluvchiga teng deb olish.',
+              steps: [`Eng katta qoldiq: ${div - 1}.`, `Son: ${div} × ${q} + ${div - 1} = ${div * q + div - 1}.`],
+              tip: 'Eng kattasi uchun qoldiq = b − 1.'
+            });
+          }
+        }
+
+        case 10: {
+          if (v === 1) {
+            const x = 10 + (k % 15), y = 3 + (k % 6), z = 2 + (k % 5);
+            const ans = x + y * z;
+            return wrap({
+              subtype: 'Koʻpaytirish birinchi', subIdx: 1,
+              question: `Amallar tartibiga rioya qilib hisoblang: ${x} + ${y} × ${z}`,
+              answer: ans, traps: [(x + y) * z, ans + 1, ans - 1, x * y + z],
+              hint: 'Avval koʻpaytirish, keyin qoʻshish bajariladi.',
+              trap: `Chapdan oʻngga qarab (${x} + ${y}) × ${z} = ${(x + y) * z} chiqarish.`,
+              steps: [`${y} × ${z} = ${y * z}.`, `${x} + ${y * z} = ${ans}.`],
+              tip: 'Tartib: qavs → daraja → koʻpaytirish/boʻlish → qoʻshish/ayirish.'
+            });
+          }
+          if (v === 2) {
+            const d = 2 + (k % 6), x = d * (4 + (k % 6)), y = 5 + (k % 12);
+            const ans = x / d + y * 2;
+            return wrap({
+              subtype: 'Boʻlish va koʻpaytirish', subIdx: 2,
+              question: `Hisoblang: ${x} ÷ ${d} + ${y} × 2`,
+              answer: ans, traps: [(x / d + y) * 2, x / d + y, ans + 2, ans - 2],
+              hint: 'Boʻlish va koʻpaytirishni alohida bajarib, oxirida qoʻshing.',
+              trap: 'Yigʻindini keyin 2 ga koʻpaytirib yuborish.',
+              steps: [`${x} ÷ ${d} = ${x / d}.`, `${y} × 2 = ${y * 2}.`, `${x / d} + ${y * 2} = ${ans}.`],
+              tip: '× va ÷ amallari + va − dan ustun.'
+            });
+          }
+          if (v === 3) {
+            const x = 6 + (k % 9), y = 2 + (k % 5), z = 3 + (k % 4);
+            const ans = (x - y) * z;
+            return wrap({
+              subtype: 'Qavsli ifoda', subIdx: 3,
+              question: `Hisoblang: (${x} − ${y}) × ${z}`,
+              answer: ans, traps: [x - y * z, x * z - y, ans + z, ans - z],
+              hint: 'Birinchi qavs ichidagi ayirmani bajaring.',
+              trap: 'Qavsga qaramay koʻpaytirishni birinchi qilish.',
+              steps: [`${x} − ${y} = ${x - y}.`, `${x - y} × ${z} = ${ans}.`],
+              tip: 'Qavs ichi har doim birinchi bajariladi.'
+            });
+          }
+        }
+
+        // ---------- TOPICS 11..52: CLEAN UNIVERSAL DIVERSE TEMPLATES ----------
+        default: {
+          if (topicNum === 11 && v === 1) {
+            const x = 4 + (k % 12), y = 2 + (k % 7);
+            return wrap({ subtype: 'Ikki oʻzgaruvchili ifoda', subIdx: 1, question: `Agar a = ${x} va b = ${y} boʻlsa, 3a + 2b ifodaning qiymatini toping.`, answer: 3 * x + 2 * y, traps: [3 * x + y, x + 2 * y, 5 * (x + y), 3 * x + 2 * y + 1], hint: 'a va b oʻrniga berilgan sonlarni qoʻyib hisoblang.', steps: [`3 × ${x} = ${3 * x}.`, `2 × ${y} = ${2 * y}.`, `${3 * x} + ${2 * y} = ${3 * x + 2 * y}.`], tip: 'Harf va son orasida koʻpaytirish belgisi yashirin boʻladi.' });
+          }
+          if (topicNum === 11 && v === 2) {
+            const x = 5 + (k % 14);
+            return wrap({ subtype: 'Ifoda qiymati', subIdx: 2, question: `Agar x = ${x} boʻlsa, x² − x ifodaning qiymatini toping.`, answer: x * x - x, traps: [x * x, x * x + x, x * 2 - x, x * (x - 2)], hint: 'x² = x × x ekanligini eslang.', steps: [`${x}² = ${x * x}.`, `${x * x} − ${x} = ${x * x - x}.`], tip: 'x² − x = x(x − 1).' });
+          }
+          if (topicNum === 12 && v === 1) {
+            const base = 2 + (k % 9);
+            return wrap({ subtype: 'Kvadratlar yigʻindisi', subIdx: 1, question: `Hisoblang: ${base}² + ${(base % 5) + 2}²`, answer: base * base + Math.pow((base % 5) + 2, 2), traps: [Math.pow(base + (base % 5) + 2, 2), base * 2 + ((base % 5) + 2) * 2, base * base + (base % 5) + 2], hint: 'Har bir sonni avval oʻz-oʻziga koʻpaytiring.', steps: [`${base}² = ${base * base}, ${(base % 5) + 2}² = ${Math.pow((base % 5) + 2, 2)}.`, `Yigʻindi: ${base * base + Math.pow((base % 5) + 2, 2)}.`], tip: 'a² + b² ≠ (a + b)².' });
+          }
+          if (topicNum === 12 && v === 2) {
+            const n = 2 + (k % 6);
+            return wrap({ subtype: 'Kub hisoblash', subIdx: 2, question: `Hisoblang: ${n}³ − ${n}²`, answer: n * n * n - n * n, traps: [n * n * n, n * 3 - n * 2, n * n, n * n * n + n * n], hint: 'n³ = n×n×n va n² = n×n.', steps: [`${n}³ = ${n * n * n}, ${n}² = ${n * n}.`, `Ayirma: ${n * n * n - n * n}.`], tip: 'Kub — sonni 3 marta oʻziga koʻpaytirish.' });
+          }
+          if (topicNum === 13 && v === 1) {
+            const n = 12 + (k % 20);
+            let cnt = 0; for (let i = 1; i <= n; i++) if (n % i === 0) cnt++;
+            return wrap({ subtype: 'Boʻluvchilar soni', subIdx: 1, question: `${n} sonining nechta natural boʻluvchisi bor?`, answer: cnt, traps: [cnt + 1, cnt - 1, cnt + 2, Math.floor(n / 2)], hint: '1 va sonning oʻzini ham sanashni unutmang.', steps: [`${n} ni qoldiqsiz boʻluvchi barcha natural sonlar soni: ${cnt} ta.`], tip: 'Har bir natural sonning 1 va oʻzi boʻluvchisi bor.' });
+          }
+          if (topicNum === 13 && v === 2) {
+            const d = 4 + (k % 8);
+            const cnt = Math.floor(100 / d);
+            return wrap({ subtype: 'Karralilar soni', subIdx: 2, question: `1 dan 100 gacha ${d} ga karrali nechta natural son bor?`, answer: cnt, traps: [cnt + 1, cnt - 1, 100 - cnt, Math.floor(50 / d)], hint: '100 ni boʻluvchiga boʻlib, butun qismini oling.', steps: [`100 ÷ ${d} ning butun qismi = ${cnt} ta.`], tip: '1 dan N gacha k ga karralilar soni = ⌊N / k⌋.' });
+          }
+          if (topicNum === 14 && v === 1) {
+            const base = 102 + k * 9;
+            return wrap({ subtype: '9 ga boʻlinish', subIdx: 1, question: `${base} sonini 9 ga boʻlganda qoldiq nechaga teng boʻladi?`, answer: base % 9, traps: [(base + 1) % 9, (base + 2) % 9, (base + 3) % 9, (base + 4) % 9], hint: 'Sonning raqamlar yigʻindisini 9 ga boʻlgandagi qoldiqqa teng.', steps: [`${base} ni 9 ga boʻlganda qoldiq: ${base % 9}.`], tip: 'Raqamlar yigʻindisi 9 ga boʻlinsa, son ham 9 ga boʻlinadi.' });
+          }
+          if (topicNum === 14 && v === 2) {
+            const n = 23 + k * 4;
+            return wrap({ subtype: '3 ga boʻlinish', subIdx: 2, question: `${n} soniga eng kamida nechta qoʻshsak, u 3 ga qoldiqsiz boʻlinadi?`, answer: (3 - (n % 3)) % 3, traps: [1, 2, 3, (n % 3)], hint: 'Raqamlar yigʻindisi 3 ga boʻlinishi kerak.', steps: [`${n} ni 3 ga boʻlganda qoldiq ${n % 3}.`, `Qoʻshilishi kerak: ${(3 - (n % 3)) % 3}.`], tip: 'Qoldiq 0 boʻlsa 0 qoʻshiladi.' });
+          }
+          if (topicNum === 16 && v === 1) {
+            const g = 2 + (k % 8), x = g * (2 + (k % 3)), y = g * (3 + (k % 2));
+            return wrap({ subtype: 'EKUB hayotiy masala', subIdx: 1, question: `${x} ta olma va ${y} ta nokni bir xil miqdordan paketlarga boʻlib joylash kerak. Koʻpi bilan nechta paket hosil boʻladi?`, answer: gcd(x, y), traps: [lcm(x, y), x + y, gcd(x, y) * 2, Math.abs(x - y)], hint: 'Eng koʻp teng paketlar soni — EKUB ga teng.', steps: [`EKUB(${x}, ${y}) = ${gcd(x, y)}.`], tip: '«Koʻpi bilan teng boʻlish» → EKUB.' });
+          }
+          if (topicNum === 17 && v === 1) {
+            const x = 4 + (k % 6), y = 6 + (k % 5);
+            const ans = lcm(x, y);
+            return wrap({ subtype: 'EKUK uchrashuv masalasi', subIdx: 1, question: `Ikki avtobus bekatdan har ${x} daqiqa va har ${y} daqiqada joʻnaydi. Ular yana necha daqiqadan soʻng bir vaqtda joʻnaydi?`, answer: ans, traps: [gcd(x, y), x * y, x + y, ans * 2], hint: 'Bir vaqtda takrorlanishi — EKUK ga teng.', steps: [`EKUK(${x}, ${y}) = ${ans} daqiqa.`], tip: '«Yana qachon birga?» → EKUK.' });
+          }
+          if (topicNum === 18 && v === 1) {
+            const x = 3 + (k % 15), m1 = 2 + (k % 5), add = 4 + (k % 12);
+            const rhs = m1 * x + add;
+            return wrap({ subtype: 'Chiziqli tenglama', subIdx: 1, question: `Tenglamani yeching: ${m1}x + ${add} = ${rhs}`, answer: x, traps: [x + 1, x - 1, rhs - add, x + 2], hint: `Avval ${rhs} dan ${add} ni ayiring, keyin ${m1} ga boʻling.`, steps: [`${m1}x = ${rhs - add}.`, `x = ${x}.`], tip: 'Oxirida x ni tenglamaga qoʻyib tekshiring.' });
+          }
+          if (topicNum === 18 && v === 2) {
+            const x = 5 + (k % 12), sub = 3 + (k % 8);
+            const rhs = 2 * x - sub;
+            return wrap({ subtype: 'Ayirmali tenglama', subIdx: 2, question: `Tenglamani yeching: 2x − ${sub} = ${rhs}`, answer: x, traps: [x + 1, x - 1, Math.floor((rhs - sub) / 2), rhs + sub], hint: `Avval ${sub} ni oʻng tomonga (+) qilib oʻtkazing.`, steps: [`2x = ${rhs + sub}.`, `x = ${x}.`], tip: 'Minus ishora tenglikning narigi tomoniga plus boʻlib oʻtadi.' });
+          }
+          if (topicNum === 19 && v === 1) {
+            const x = 6 + (k % 15), d = 4 + (k % 9);
+            const sum = x + (x + d);
+            return wrap({ subtype: 'Yigʻindi va ayirma tenglamasi', subIdx: 1, question: `Ikki sonning yigʻindisi ${sum}, biri ikkinchisidan ${d} ta katta. Kichik sonni toping.`, answer: x, traps: [x + d, Math.floor(sum / 2), x - 1, x + 1], hint: 'Kichik sonni x deb oling: x + (x + d) = yigʻindi.', steps: [`2x + ${d} = ${sum}.`, `2x = ${sum - d} → x = ${x}.`], tip: 'Kichigi = (Yigʻindi − Ayirma) ÷ 2.' });
+          }
+          if (topicNum === 24 && v === 1) {
+            const den = 5 + (k % 7), n1 = 1 + (k % (den - 2)), n2 = 1 + ((k + 1) % (den - 1));
+            const sum = n1 + n2;
+            const g = gcd(sum, den);
+            return wrap({ subtype: 'Kasrlarni qoʻshish', subIdx: 1, question: `Hisoblang (qisqaruvchi boʻlsa qisqartiring): ${n1}/${den} + ${n2}/${den}`, answer: simpFrac(sum, den), forceType: 'mcq', options: makeFracOpts(simpFrac(sum, den), [`${sum}/${den * 2}`, simpFrac(Math.max(1, sum - 1), den), simpFrac(sum + 1, den)], k * 19 + 7), hint: 'Maxrajlar bir xil — faqat suratlarni qoʻshing.', steps: [`(${n1} + ${n2})/${den} = ${sum}/${den} = ${simpFrac(sum, den)}.`], tip: 'Bir xil maxrajli kasrlarda maxraj oʻzgarmaydi.' });
+          }
+          if (topicNum === 27 && v === 1) {
+            const den = 3 + (k % 6), num = 1 + (k % (den - 1)), whole = den * (4 + (k % 12));
+            const ans = (whole / den) * num;
+            return wrap({ subtype: 'Sonning kasr qismi', subIdx: 1, question: `${whole} ning ${num}/${den} qismini toping.`, answer: ans, traps: [whole / den, ans + num, ans - num, whole - ans], hint: `Sonni maxraj (${den}) ga boʻling, surat (${num}) ga koʻpaytiring.`, steps: [`${whole} ÷ ${den} = ${whole / den}.`, `${whole / den} × ${num} = ${ans}.`], tip: 'Sonning qismi = Son ÷ maxraj × surat.' });
+          }
+          if (topicNum === 28 && v === 1) {
+            const den = 3 + (k % 6), num = 2 + (k % (den - 1)), unit = 5 + (k % 10);
+            const part = unit * num, whole = unit * den;
+            return wrap({ subtype: 'Qismiga koʻra sonni topish', subIdx: 1, question: `Sonning ${num}/${den} qismi ${part} ga teng. Shu sonni toping.`, answer: whole, traps: [Math.round(part * num / den), part + unit, whole + unit, whole - unit], hint: `Avval 1/${den} qismini topish uchun ${part} ni ${num} ga boʻling.`, steps: [`1 qism: ${part} ÷ ${num} = ${unit}.`, `Butun son: ${unit} × ${den} = ${whole}.`], tip: 'Qismiga koʻra son = Qism ÷ surat × maxraj.' });
+          }
+          if (topicNum === 33 && v === 1) {
+            const pct = [10, 20, 25, 40, 50, 75][k % 6];
+            const base = (100 / gcd(100, pct)) * (3 + (k % 12));
+            const ans = (base * pct) / 100;
+            return wrap({ subtype: 'Sonning foizini topish', subIdx: 1, question: `${base} ning ${pct}% ini toping.`, answer: ans, traps: [base - ans, ans + 5, ans - 5, base + ans], hint: `${pct}% = ${pct}/100 demakdir.`, steps: [`${base} × ${pct} ÷ 100 = ${ans}.`], tip: '10% — 10 ga, 25% — 4 ga, 50% — 2 ga boʻlish.' });
+          }
+          if (topicNum === 33 && v === 2) {
+            const pct = [10, 20, 25, 50][k % 4];
+            const price = 40 + (k % 15) * 10;
+            const disc = (price * pct) / 100;
+            return wrap({ subtype: 'Chegirmali narx', subIdx: 2, question: `Narxi ${price} 000 soʻm boʻlgan kitobga ${pct}% chegirma berildi. Yangi narx necha ming soʻm?`, answer: price - disc, traps: [disc, price + disc, price - pct, price - disc + 5], hint: 'Avval chegirma summasini topib, eski narxdan ayiring.', steps: [`Chegirma: ${price} × ${pct}% = ${disc}.`, `Yangi narx: ${price} − ${disc} = ${price - disc} ming soʻm.`], tip: 'Chegirmada toʻlanadigan qism = 100% − chegirma%.' });
+          }
+          if (topicNum === 37 && v === 1) {
+            const v1 = 40 + (k % 5) * 5, v2 = 30 + (k % 4) * 5, hr = 2 + (k % 4);
+            return wrap({ subtype: 'Qarama-qarshi harakat', subIdx: 1, question: `Ikki shahardan bir-biriga qarab ${v1} km/soat va ${v2} km/soat tezlik bilan mashinalar yoʻlga chiqdi va ${hr} soatdan keyin uchrashdi. Shaharlar orasidagi masofa necha km?`, answer: (v1 + v2) * hr, traps: [Math.abs(v1 - v2) * hr, v1 * hr, v2 * hr, v1 + v2], hint: 'Qarama-qarshi harakatda tezliklar qoʻshiladi.', steps: [`Yaqinlashish tezligi: ${v1} + ${v2} = ${v1 + v2} km/soat.`, `Masofa: ${v1 + v2} × ${hr} = ${(v1 + v2) * hr} km.`], tip: 'Qarama-qarshi → v₁ + v₂.' });
+          }
+          if (topicNum === 37 && v === 2) {
+            const v1 = 60 + (k % 5) * 5, v2 = 40 + (k % 3) * 5, hr = 2 + (k % 4);
+            return wrap({ subtype: 'Quvlashish harakati', subIdx: 2, question: `Bir nuqtadan bir yoʻnalishda ${v1} km/soat va ${v2} km/soat tezlik bilan ikki mashina chiqdi. ${hr} soatdan keyin ular orasi necha km boʻladi?`, answer: (v1 - v2) * hr, traps: [(v1 + v2) * hr, v1 * hr, v2 * hr, v1 - v2], hint: 'Bir yoʻnalishda tezliklar ayiriladi.', steps: [`Uzoqlashish tezligi: ${v1} − ${v2} = ${v1 - v2} km/soat.`, `Masofa: ${v1 - v2} × ${hr} = ${(v1 - v2) * hr} km.`], tip: 'Bir yoʻnalish → v₁ − v₂.' });
+          }
+          if (topicNum === 39 && v === 1) {
+            const son = 6 + (k % 10), diffAge = 24 + (k % 10), yrs = 3 + (k % 7);
+            return wrap({ subtype: 'Yoshlar farqi oʻzgarmaydi', subIdx: 1, question: `Ota oʻgʻlidan ${diffAge} yosh katta. ${yrs} yildan keyin ota oʻgʻlidan necha yosh katta boʻladi?`, answer: diffAge, traps: [diffAge + yrs, diffAge - yrs, diffAge + 2 * yrs, yrs], hint: 'Ikkala odam ham bir xil yoshga ulgʻayadi.', steps: [`Yoshlar farqi hech qachon oʻzgarmaydi: ${diffAge} yosh.`], tip: 'Oʻtgan/kelajak yillarda yoshlar farqi doimiy qoladi.' });
+          }
+          if (topicNum === 43 && v === 1) {
+            const l = 6 + (k % 12), w = 3 + (k % 8);
+            return wrap({ subtype: 'Toʻgʻri toʻrtburchak perimetri', subIdx: 1, question: `Uzunligi ${l} sm, eni ${w} sm boʻlgan toʻgʻri toʻrtburchak perimetrini toping.`, answer: 2 * (l + w), traps: [l * w, l + w, 2 * (l + w) + 2, 2 * (l + w) - 2], hint: 'P = 2 × (uzunligi + eni).', steps: [`P = 2 × (${l} + ${w}) = ${2 * (l + w)} sm.`], tip: 'Perimetr — barcha tomonlar yigʻindisi.' });
+          }
+          if (topicNum === 43 && v === 2) {
+            const l = 5 + (k % 11), w = 4 + (k % 9);
+            return wrap({ subtype: 'Toʻgʻri toʻrtburchak yuzasi', subIdx: 2, question: `Tomonlari ${l} sm va ${w} sm boʻlgan toʻgʻri toʻrtburchak yuzasini (sm²) toping.`, answer: l * w, traps: [2 * (l + w), l + w, l * w + l, l * w - w], hint: 'S = a × b.', steps: [`S = ${l} × ${w} = ${l * w} sm².`], tip: 'Yuza kvadrat birliklarda oʻlchanadi.' });
+          }
+          if (topicNum === 20 && v === 1) {
+            const apple = 3 + (k % 5), pear = 5 + (k % 6);
+            const t1 = 2 * apple + pear, t2 = apple + 2 * pear;
+            return wrap({ subtype: 'Meva narxlari sistemasi', subIdx: 1, question: `2 ta olma va 1 ta nok ${t1} ming soʻm, 1 ta olma va 2 ta nok ${t2} ming soʻm turadi. 1 ta olma va 1 ta nok birga necha ming soʻm?`, answer: apple + pear, traps: [t1 + t2, apple, pear, apple + pear + 1], hint: 'Ikkala tenglikni qoʻshib, 3 ga boʻling!', steps: [`3 olma + 3 nok = ${t1 + t2} ming.`, `1 olma + 1 nok = ${t1 + t2} ÷ 3 = ${apple + pear} ming soʻm.`], tip: 'Simmetrik sistemada tengliklarni qoʻshish eng tez usul.' });
+          }
+          if (topicNum === 25 && v === 1) {
+            const whole = 2 + (k % 5), w2 = 1 + (k % 4), den = 5 + (k % 5), n1 = 1 + (k % 2), n2 = 2 + (k % 2);
+            const ansW = whole + w2, ansN = n1 + n2;
+            const g = gcd(ansN, den);
+            return wrap({ subtype: 'Aralash sonlarni qoʻshish', subIdx: 1, question: `${whole} ${n1}/${den} + ${w2} ${n2}/${den} ifoda qiymatining butun qismi nechaga teng?`, answer: ansW + Math.floor(ansN / den), traps: [ansW + 1, ansW - 1, ansW + 2, whole * w2], hint: 'Butun qismlarni va kasr qismlarini alohida qoʻshing.', steps: [`Butun: ${whole} + ${w2} = ${ansW}.`, `Kasr: (${n1}+${n2})/${den} = ${ansN}/${den}.`, `Butun qism: ${ansW + Math.floor(ansN / den)}.`], tip: 'Agar surat maxrajga yetib oshsa, butun qismga +1 qoʻshiladi.' });
+          }
+          if (topicNum === 26 && v === 1) {
+            const a1 = 2 + (k % 4), b1 = 3 + (k % 4), c1 = b1 * (2 + (k % 5));
+            const ans = a1 * (c1 / b1);
+            return wrap({ subtype: 'Festival tomoshabinlari (kasr)', subIdx: 1, question: `Festivalga birinchi kun ${c1 * 10} nafar tomoshabin keldi. Ikkinchi kuni ularning ${a1}/${b1} qismi kelgan boʻlsa, ikkinchi kuni necha kishi kelgan?`, answer: ans * 10, traps: [(c1 / b1) * 10, c1 * 10 - ans * 10, ans * 10 + 10, ans * 10 - 10], hint: `Avval ${b1} ga boʻling, soʻng ${a1} ga koʻpaytiring.`, steps: [`${c1 * 10} ÷ ${b1} × ${a1} = ${ans * 10}.`], tip: 'Prezident maktabi savollarida boʻluvchi bilan darhol qisqartirish vaqtni tejaydi.' });
+          }
+          if (topicNum === 32 && v === 1) {
+            const scale = [1000, 2000, 5000, 10000][k % 4];
+            const cm = 3 + (k % 9);
+            const meters = (cm * scale) / 100;
+            return wrap({ subtype: 'Xarita masshtabi', subIdx: 1, question: `Masshtabi 1:${scale} boʻlgan xaritada ikki bino orasi ${cm} sm. Ularning haqiqiy masofasi necha metr?`, answer: meters, traps: [cm * scale, meters / 10, meters * 10, meters + 10], hint: '1 m = 100 sm ekanligini unutmang.', steps: [`${cm} × ${scale} = ${cm * scale} sm.`, `${cm * scale} ÷ 100 = ${meters} metr.`], tip: 'sm → m uchun 100 ga boʻling.' });
+          }
+          if (topicNum === 34 && v === 1) {
+            const l1 = 4 + (k % 5), w1 = 3, l2 = 3 + (k % 4), w2 = 3;
+            const area = l1 * w1 + l2 * w2;
+            const grams = area * 100;
+            return wrap({ subtype: 'Xona polini boʻyash (Al-Xorazmiy uslubi)', subIdx: 1, question: `Uyda ikki xona bor: birinchisi ${l1} m × ${w1} m, ikkinchisi ${l2} m × ${w2} m. Agar 1 m² polga 100 g boʻyoq sarflansa, jami necha gramm boʻyoq kerak?`, answer: grams, traps: [area, grams + 100, grams - 100, l1 * w1 * 100], hint: 'Ikkala xona yuzasini qoʻshib, 100 g ga koʻpaytiring.', steps: [`S₁ = ${l1 * w1} m², S₂ = ${l2 * w2} m².`, `Jami: ${area} m².`, `Boʻyoq: ${area} × 100 = ${grams} g.`], tip: 'Avval yuzalarni qoʻshib, keyin sarfga koʻpaytiring.' });
+          }
+          if (topicNum === 35 && v === 1) {
+            const dur = 35 + (k % 5) * 5;
+            const endH = 10 + (k % 5), endM = 20 + (k % 3) * 10;
+            const startTotal = endH * 60 + endM - dur;
+            const sh = Math.floor(startTotal / 60), sm = startTotal % 60;
+            const pad = (n) => String(n).padStart(2, '0');
+            return wrap({ subtype: 'Dars boshlanish vaqti', subIdx: 1, question: `Dars ${dur} daqiqa davom etdi va soat ${endH}:${pad(endM)} da tugadi. Dars soat nechada boshlangan?`, answer: `${sh}:${pad(sm)}`, forceType: 'mcq', options: makeStrOpts(`${sh}:${pad(sm)}`, [`${sh}:${pad((sm + 10) % 60)}`, `${sh}:${pad((sm + 50) % 60)}`, `${sh - 1}:${pad(sm)}`, `${sh + 1}:${pad(sm)}`], k * 13 + 5), hint: 'Tugash vaqtidan davomiylikni daqiqama-daqiqa orqaga sanang.', steps: [`${endH}:${pad(endM)} dan ${dur} daqiqa oldin → ${sh}:${pad(sm)}.`], tip: '1 soat = 60 daqiqa.' });
+          }
+          if (topicNum === 36 && v === 1) {
+            const c1 = 300 + (k % 20) * 10;
+            const diff = 50 + (k % 10) * 5;
+            const c2 = c1 - diff;
+            const total = c1 + c2 + (200 + (k % 15) * 10);
+            const c3 = total - c1 - c2;
+            return wrap({ subtype: 'Uchta sisterna masalasi', subIdx: 1, question: `Uchta sisternada jami ${total} litr suv bor. Birinchisida ${c1} litr, ikkinchisida birinchisidan ${diff} litr kam. Uchinchisida necha litr suv bor?`, answer: c3, traps: [c2, c1 + c2, c3 + diff, c3 - diff], hint: 'Avval 2-sisternani toping, soʻng 1 va 2 ni jamidan ayiring.', steps: [`2-sisterna: ${c1} − ${diff} = ${c2} l.`, `3-sisterna: ${total} − (${c1} + ${c2}) = ${c3} l.`], tip: 'Koʻp bosqichli masalada har bir shartni ketma-ket yozing.' });
+          }
+          if (topicNum === 37 && v === 3) {
+            const dist = (3 + (k % 6)) * 7;
+            const hrs = 3;
+            const v1 = 3 + (k % 4);
+            const totalV = dist / hrs;
+            const v2 = Math.max(1, totalV - v1);
+            if (totalV > v1) {
+              return wrap({ subtype: 'Uchrashuvda nomaʼlum tezlik', subIdx: 3, question: `Oralaridagi masofa ${dist} km boʻlgan ikki qishloqdan bir-biriga qarab ikki piyoda chiqdi va ${hrs} soatda uchrashdi. Birining tezligi ${v1} km/soat boʻlsa, ikkinchisining tezligi (km/soat) qancha?`, answer: v2, traps: [totalV, v2 + 1, v2 - 1, v1 + v2], hint: 'Avval umumiy yaqinlashish tezligini (masofa ÷ vaqt) toping.', steps: [`v₁ + v₂ = ${dist} ÷ ${hrs} = ${totalV} km/soat.`, `v₂ = ${totalV} − ${v1} = ${v2} km/soat.`], tip: 'v₂ = (S ÷ t) − v₁.' });
+            }
+          }
+          if (topicNum === 38 && v === 1) {
+            const t1 = [6, 12, 10, 4, 6][k % 5];
+            const t2 = [3, 4, 15, 12, 12][k % 5];
+            const together = (t1 * t2) / (t1 + t2);
+            return wrap({ subtype: 'Birgalikda ishlash', subIdx: 1, question: `Birinchi usta ishni ${t1} soatda, ikkinchisi ${t2} soatda bajaradi. Ikkisi birga ishlasa, ishni necha soatda tugatadi?`, answer: together, traps: [t1 + t2, Math.abs(t1 - t2), together + 1, Math.floor((t1 + t2) / 2)], hint: '1 soatdagi unumdorliklarni qoʻshing: 1/t₁ + 1/t₂.', steps: [`1/${t1} + 1/${t2} = ${t1 + t2}/${t1 * t2} = 1/${together}.`, `Vaqt: ${together} soat.`], tip: 'Birgalikdagi vaqt = (t₁ × t₂) ÷ (t₁ + t₂).' });
+          }
+          if (topicNum === 43 && v === 3) {
+            const side = 4 + (k % 8) * 2;
+            const full = side * side;
+            const cut = full / 4;
+            return wrap({ subtype: 'Choragi qirqilgan kvadrat', subIdx: 3, question: `Tomoni ${side} sm boʻlgan kvadrat qogʻozning chorak qismi qirqib olindi. Qolgan qogʻozning yuzasi (sm²) nechaga teng?`, answer: full - cut, traps: [cut, full, full - side, side * 3], hint: 'Chorak qism = toʻliq yuzaning 1/4 qismi. Qolgani 3/4 qism.', steps: [`Toʻliq yuza: ${side} × ${side} = ${full} sm².`, `Qirqilgan (1/4): ${cut} sm².`, `Qolgani: ${full} − ${cut} = ${full - cut} sm².`], tip: 'Chorak = ÷ 4.' });
+          }
+          if (topicNum === 44 && v === 1) {
+            const edge = 3 + (k % 8);
+            return wrap({ subtype: 'Kub hajmi', subIdx: 1, question: `Qirrasi ${edge} sm boʻlgan kubning hajmini (sm³) toping.`, answer: edge * edge * edge, traps: [edge * edge, edge * edge * 6, edge * 12, edge * 3], hint: 'Kub hajmi: V = a × a × a.', steps: [`V = ${edge}³ = ${edge * edge * edge} sm³.`], tip: 'Hajm V=a³, toʻla sirt S=6a², qirralar yigʻindisi 12a.' });
+          }
+          if (topicNum === 46 && v === 1) {
+            const x = 3 + (k % 9), y = 2 + (k % 7);
+            const ans = 2 * x + y * 3;
+            return wrap({ subtype: 'Shartli operator (a ★ b)', subIdx: 1, question: `Agar a ★ b = 2a + 3b qoidasi bilan berilgan boʻlsa, ${x} ★ ${y} ning qiymatini toping.`, answer: ans, traps: [x + y, 3 * x + 2 * y, x * y, ans + 2], hint: 'a oʻrniga birinchi sonni, b oʻrniga ikkinchi sonni qoʻying.', steps: [`2 × ${x} + 3 × ${y} = ${2 * x} + ${3 * y} = ${ans}.`], tip: 'Shartli operatorlarda formulaga tartib bilan qoʻyish kifoya.' });
+          }
+          if (topicNum === 47 && v === 1) {
+            const target = 27 + k * 2;
+            const ways = Math.floor(target / 10) + 1;
+            return wrap({ subtype: '2 va 5 soʻmlik bilan toʻlash (Al-Xorazmiy uslubi)', subIdx: 1, question: `Faqat 2 ming va 5 ming soʻmlik banknotalar yordamida ${target} ming soʻmni necha xil usulda toʻlash mumkin?`, answer: ways, traps: [ways - 1, ways + 1, ways + 2, Math.floor(target / 5)], hint: '5 minglik soni toq (1, 3, 5, ...) boʻlishi kerak, chunki jami summa toq.', steps: [`5 mingliklar soni 1 dan ${Math.floor(target / 5)} gacha toq sonlar boʻla oladi.`, `Usullar soni: ${ways} xil.`], tip: 'Bu turdagi masalada katta nominal (5) sonini sanab chiqing.' });
+          }
+          if (topicNum === 48 && v === 1) {
+            const eng = 15 + (k % 10), math = 14 + (k % 9), both = 5 + (k % 6);
+            return wrap({ subtype: 'Venn diagrammasi', subIdx: 1, question: `Sinfda ${eng} oʻquvchi ingliz tiliga, ${math} oʻquvchi matematikaga, ${both} oʻquvchi esa ikkalasiga ham qatnashadi. Jami kamida bitta toʻgarakka qatnashuvchi oʻquvchilar soni nechta?`, answer: eng + math - both, traps: [eng + math, eng + math + both, eng - both, math - both], hint: 'Ikkalasiga qatnashganlar ikki marta sanalgan — bir marta ayiring.', steps: [`${eng} + ${math} − ${both} = ${eng + math - both} oʻquvchi.`], tip: '|A ∪ B| = |A| + |B| − |A ∩ B|.' });
+          }
+          if (topicNum === 49 && v === 1) {
+            const n = 5 + (k % 8);
+            const ans = (n * (n - 1)) / 2;
+            return wrap({ subtype: 'Qoʻl berib koʻrishishlar', subIdx: 1, question: `Uchrashuvda ${n} nafar doʻst bir-biri bilan bir martadan qoʻl berib koʻrishdi. Jami nechta koʻrishish boʻldi?`, answer: ans, traps: [n * (n - 1), n - 1, ans + 1, ans - 1], hint: 'Har bir doʻst (n − 1) kishi bilan koʻrishadi, ikkilanishni 2 ga boʻling.', steps: [`${n} × ${n - 1} ÷ 2 = ${ans} ta.`], tip: 'Formula: n × (n − 1) ÷ 2.' });
+          }
+          if (topicNum === 51 && v === 1) {
+            const d1 = 12 + (k % 8), d2 = 15 + (k % 7), d3 = 18 + (k % 6);
+            return wrap({ subtype: 'Jadval boʻyicha oʻsish', subIdx: 1, question: `Doʻkonda dushanba ${d1} ta, seshanba ${d2} ta, chorshanba ${d3} ta kitob sotildi. Uch kunda jami nechta kitob sotildi?`, answer: d1 + d2 + d3, traps: [d1 + d2, d1 + d2 + d3 + 1, Math.round((d1 + d2 + d3) / 3), d3 - d1], hint: 'Jadvaldagi uch kun qiymatlarini qoʻshing.', steps: [`${d1} + ${d2} + ${d3} = ${d1 + d2 + d3} ta.`], tip: 'Jami = barcha qatorlar yigʻindisi.' });
+          }
+          if (topicNum === 52 && v === 1) {
+            const unit = 5 + (k % 6) * 5;
+            const stars = 4 + (k % 7);
+            return wrap({ subtype: 'Piktogramma oʻqish', subIdx: 1, question: `Piktogrammada 1 ta ★ belgisi ${unit} ta oʻquvchini bildiradi. Agar 4A sinfda ${stars} ta ★ chizilgan boʻlsa, nechta oʻquvchi bor?`, answer: stars * unit, traps: [stars, stars + unit, stars * unit + unit, stars * unit - unit], hint: 'Belgilar sonini bitta belgining qiymatiga koʻpaytiring.', steps: [`${stars} × ${unit} = ${stars * unit} nafar.`], tip: 'Piktogrammada doim afsona (1 belgi = ?) ga qarang.' });
+          }
+
+          if (topicNum === 50 && v === 1) {
+            const x1 = 4 + (k % 10), x2 = x1 + 4, x3 = x1 + 8;
+            return wrap({ subtype: 'Uchta son oʻrta arifmetigi', subIdx: 1, question: `${x1}, ${x2} va ${x3} sonlarining oʻrta arifmetigini toping.`, answer: x2, traps: [x1 + x2 + x3, x2 + 1, x2 - 1, x2 + 2], hint: 'Sonlarni qoʻshib, ularning soniga (3 ga) boʻling.', steps: [`(${x1} + ${x2} + ${x3}) ÷ 3 = ${x1 + x2 + x3} ÷ 3 = ${x2}.`], tip: 'Bir tekis ketma-ketlikda oʻrta arifmetik oʻrtadagi songa teng.' });
+          }
+          return null;
+        }
+      }
+      return null;
+    }
+
     function generateTopicQuestion(topicNum, diff, k, forceMcq = false) {
       const seed = topicNum * 10000 + diff * 1000 + k * 17 + 31;
       const modeType = forceMcq ? 'mcq' : (k % 3 === 0 ? 'mcq' : k % 3 === 1 ? 'fill' : 'open');
@@ -975,7 +2168,7 @@
           topic: `t${topicNum}`,
           diff,
           k,
-          subKey: `t${topicNum}_d${diff}_s${obj.subIdx ?? (k % 4)}`,
+          subKey: `t${topicNum}_d${diff}_s${k % 4}`,
           subtype: obj.subtype || TOPICS[topicNum - 1].title,
           type,
           question: obj.question,
@@ -989,6 +2182,13 @@
           tip: obj.tip || 'Masalani shoshilmay, oxirida qayta tekshirib chiqing.'
         };
       };
+
+      // Rotate across 4 genuinely distinct question subtypes when available
+      const _vIdx = k % 4;
+      if (_vIdx > 0) {
+        const _rich = generateRichVariant(topicNum, diff, _vIdx, k, wrap);
+        if (_rich) return _rich;
+      }
 
       switch (topicNum) {
         // ---------- 1-BLOK: NATURAL SONLAR ----------
@@ -1053,7 +2253,7 @@
             const ans = maxN - minN;
             return wrap({
               subtype: 'Eng katta va eng kichik son', subIdx: 1,
-              question: `${d1}, ${d2} va ${d3} raqamlaridan (takrorlamay) tuzilgan eng katta va eng kichik 3 xonali sonlar ayirmasini toping (${k + 1}-variant).`,
+              question: `${d1}, ${d2} va ${d3} raqamlaridan (takrorlamay) tuzilgan eng katta va eng kichik 3 xonali sonlar ayirmasini toping.`,
               answer: ans, traps: [maxN + minN, ans + 9, ans - 9, maxN],
               hint: 'Raqamlarni kamayish va oʻsish tartibida yozib ayiring.',
               trap: 'Ayirish oʻrniga qoʻshib yuborish.',
@@ -2964,7 +4164,7 @@
     }
 
     // Build all 200 indexed descriptors for a topic (A: 0..66, B: 0..66, C: 0..65)
-    function getTopicTierCount(diff) { return diff === 3 ? 66 : 67; }
+    function getTopicTierCount(diff) { return 50; }
 
     // =========================================================================
     // 4. STATE MANAGEMENT & PERSISTENCE
@@ -3040,7 +4240,7 @@
       { name: 'Zokirova Oyshabonu', login: 'zokirova', pass: 'Z123', className: '4B' }
     ];
     const AUTH_KEY = 'pm_math_auth_user_v1';
-    const SCORE_RULES = { plus: { 1: 10, 2: 15, 3: 20 }, minus: { 1: 5, 2: 7, 3: 10 }, hint: 3 };
+    const SCORE_RULES = { plus: { 1: 10, 2: 15, 3: 20, 4: 15 }, minus: { 1: 5, 2: 7, 3: 10, 4: 7 }, hint: 3, solution: 0 };
 
     function defaultTopicState() {
       return {
@@ -3048,6 +4248,7 @@
         currentDiff: 1,
         seenIds: [],            // strictly guarantees ZERO repeated question IDs!
         seenTexts: [],          // extra guard: exact question text NEVER repeats!
+        givenCount: 0,          // total questions served to this student in this topic
         remediationLock: null,  // { diff, subKey, subtype } -> active until mastered!
         totalAnswered: 0,
         totalCorrect: 0,
@@ -3067,7 +4268,7 @@
       TOPICS.forEach(t => topics[t.id] = defaultTopicState());
       return {
         soundOn: true, activeBlock: 1, streak: 0, bestStreak: 0,
-        plusScore: 0, minusScore: 0, hintCount: 0, solutionViews: 0, totalTimeSec: 0,
+        plusScore: 0, minusScore: 0, hintCount: 0, solutionViews: 0, totalTimeSec: 0, totalGiven: 0,
         activityLog: [], customQuestions: [], suggestions: [], students: PRELOADED_STUDENTS.slice(), adminPass: DEFAULT_ADMIN_PASS, cloudUrl: DEFAULT_CLOUD_URL,
         topics
       };
@@ -3295,6 +4496,7 @@
           bestStreak: state.bestStreak,
           hintCount: state.hintCount,
           solutionViews: state.solutionViews,
+          totalGiven: state.totalGiven || 0,
           totalTimeSec: state.totalTimeSec,
           activityLog: (state.activityLog || []).slice(0, 120),
           topics: state.topics
@@ -3322,6 +4524,7 @@
         state.bestStreak = d.bestStreak || 0;
         state.hintCount = d.hintCount || 0;
         state.solutionViews = d.solutionViews || 0;
+        state.totalGiven = d.totalGiven || 0;
         state.totalTimeSec = d.totalTimeSec || 0;
         state.activityLog = Array.isArray(d.activityLog) ? d.activityLog : [];
         state.topics = fresh.topics;
@@ -3464,91 +4667,195 @@
       return String(str || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 120);
     }
 
-    function pickUnseenQuestion(topicId, diff, forceMcq = false) {
-      const t = TOPICS.find(x => x.id === topicId);
-      const ts = state.topics[topicId];
-      const maxK = getTopicTierCount(diff);
+    const CUSTOM_ONLY_BANK = true;
+    function getCustomPool(topicId, diff) {
+      return (state.customQuestions || []).filter(cq =>
+        !cq.deleted && !cq.overrideId && cq.topic === topicId && Number(cq.diff) === Number(diff)
+      );
+    }
+
+    const _SIM_STOPWORDS = new Set(['va','yoki','bilan','uchun','ham','esa','bu','shu','qaysi','qancha','necha','nechta','toping','aniqlang','hisoblang','teng','bor','bo','lgan','son','sonni','sonlar','sonlarning','dan','gacha','eng']);
+    const _SIM_CONCEPTS = [
+      /orasida/, /juft/, /toq/, /raqam.*yig/, /yig.{0,3}indi/, /ayirma/, /ko.{0,3}payt/, /bo.{0,3}lin/,
+      /yaxlit/, /rim/, /kesma/, /koordinat/, /qoldiq/, /bo.{0,3}luvchi/, /karrali/, /tub/, /murakkab/,
+      /ekub/, /ekuk/, /tenglama/, /kasr/, /o.{0,3}nli/, /foiz|%/, /nisbat/, /masshtab/, /uzunlik|sm|metr|km/,
+      /massa|kg|gramm/, /hajm|litr/, /vaqt|soat|daqiqa|minut/, /tezlik|uchrash/, /ish|usta/, /yosh/,
+      /burchak/, /uchburchak/, /kvadrat/, /to.{0,3}rtburchak/, /perimetr/, /yuza/, /kub|parallel/, /venn|to.{0,3}plam/,
+      /ehtimol|kombin|qo.{0,3}l\s+ber/, /o.{0,3}rta\s+arif/, /diagram|jadval|piktogram/, /keyin\s+kel/, /oldin\s+kel/,
+      /kichik/, /katta/, /xona/
+    ];
+    function _tokenizeQ(str) {
+      return String(str || '').toLowerCase()
+        .replace(/[ʻʼ‘’'`"]/g, "'")
+        .replace(/[0-9]+/g, ' ')
+        .replace(/[^a-z'\s%]/g, ' ')
+        .split(/\s+/)
+        .filter(w => w.length >= 2 && !_SIM_STOPWORDS.has(w));
+    }
+    function questionSimilarityScore(targetText, candText) {
+      if (!targetText || !candText) return 0;
+      const tLow = String(targetText).toLowerCase();
+      const cLow = String(candText).toLowerCase();
+      let score = 0;
+      // Concept-bucket match (strong signal)
+      for (const re of _SIM_CONCEPTS) {
+        if (re.test(tLow) && re.test(cLow)) score += 3;
+      }
+      // Token Jaccard / overlap
+      const tSet = new Set(_tokenizeQ(tLow));
+      const cSet = new Set(_tokenizeQ(cLow));
+      if (tSet.size && cSet.size) {
+        let inter = 0;
+        tSet.forEach(w => { if (cSet.has(w)) inter++; });
+        score += (inter / Math.sqrt(tSet.size * cSet.size)) * 10;
+      }
+      return score;
+    }
+
+    function pickUnseenQuestion(topicId, diff, forceMcq = false, opts = {}) {
+      const ts = state.topics[topicId] || defaultTopicState();
       const seenSet = new Set(ts.seenIds || []);
       const seenTextSet = new Set(ts.seenTexts || []);
+      const reqQuestion = opts.requiredQuestion || null;
+      const reqSub = opts.requiredSubKey || null;
+      const excludeId = opts.excludeId || null;
+      const avoidSub = opts.avoidSubKey || null;
 
-      // Check custom Word questions first if unseen (by ID and text)
-      const customPool = (state.customQuestions || []).filter(cq =>
-        cq.topic === topicId && cq.diff === diff &&
-        !seenSet.has('custom_' + cq.id) && !seenTextSet.has(qTextKey(cq.question))
-      );
-      if (customPool.length > 0 && Math.random() < 0.35) {
-        const cq = customPool[0];
-        return {
-          id: 'custom_' + cq.id, topic: topicId, diff, k: -1, subKey: 'custom_' + cq.id,
-          subtype: cq.subtype || 'Qoʻshimcha test (Word)', type: 'mcq',
-          question: cq.question, options: seededShuffle(cq.options, Date.now()), answer: cq.answer,
-          hint: cq.hint, trap: '', steps: cq.steps, tip: cq.tip
-        };
-      }
+      const pool = getCustomPool(topicId, diff);
+      if (!pool.length) return null;
 
-      // Strictly pick an unseen (id + exact question text) question
-      const unseenKs = [];
-      for (let k = 0; k < maxK; k++) {
-        if (!seenSet.has(`t${t.num}_d${diff}_k${k}`)) unseenKs.push(k);
-      }
-      if (unseenKs.length > 0) {
-        const order = seededShuffle(unseenKs, Date.now());
-        for (const candK of order) {
-          const q = generateTopicQuestion(t.num, diff, candK, forceMcq);
-          if (!seenTextSet.has(qTextKey(q.question))) return q;
+      const toQuestionObj = (cq) => ({
+        id: 'custom_' + cq.id,
+        topic: cq.topic,
+        diff: Number(cq.diff),
+        k: -1,
+        subKey: cq.subKey || ('custom_' + cq.subtype),
+        subtype: cq.subtype || 'Qoʻshimcha test (Word)',
+        type: 'mcq',
+        question: cq.question,
+        options: seededShuffle(Array.isArray(cq.options) ? cq.options : [], Date.now() + Math.floor(Math.random() * 100000)),
+        answer: cq.answer,
+        image: cq.image || '',
+        hint: cq.hint || '',
+        trap: cq.trap || '',
+        steps: Array.isArray(cq.steps) ? cq.steps : [],
+        tip: cq.tip || ''
+      });
+
+      const unseen = seededShuffle(pool.filter(cq =>
+        ('custom_' + cq.id) !== excludeId &&
+        !seenSet.has('custom_' + cq.id) &&
+        !seenTextSet.has(qTextKey(cq.question))
+      ), Date.now() + Math.floor(Math.random() * 1000000));
+
+      // Priority 1 (WRONG ANSWER): pick the STRICTLY UNSEEN question MOST SIMILAR to the exact missed question!
+      if (reqQuestion || reqSub) {
+        if (unseen.length > 0) {
+          let best = null;
+          let bestScore = -1;
+          for (const cq of unseen) {
+            let s = reqQuestion ? questionSimilarityScore(reqQuestion, cq.question) : 0;
+            if (reqSub && (cq.subKey || ('custom_' + cq.subtype)) === reqSub && !reqSub.includes('Qoʻshimcha')) s += 2;
+            if (s > bestScore) { bestScore = s; best = cq; }
+          }
+          if (best && bestScore > 0) return toQuestionObj(best);
+          return toQuestionObj(unseen[0]);
+        }
+        // Pool exhausted: still never return the exact missed question ID itself
+        const fallbackPool = pool.filter(cq => ('custom_' + cq.id) !== excludeId);
+        if (fallbackPool.length > 0 && reqQuestion) {
+          let best = fallbackPool[0], bestScore = -1;
+          for (const cq of fallbackPool) {
+            const s = questionSimilarityScore(reqQuestion, cq.question);
+            if (s > bestScore) { bestScore = s; best = cq; }
+          }
+          return toQuestionObj(best);
         }
       }
-      // Beyond 67: probe fresh indices until both ID and text are strictly unseen
-      let baseK = maxK + (ts.totalAnswered || 0);
-      for (let tries = 0; tries < 80; tries++) {
-        const candK = baseK + tries;
-        const q = generateTopicQuestion(t.num, diff, candK, forceMcq);
-        if (!seenSet.has(q.id) && !seenTextSet.has(qTextKey(q.question))) return q;
+
+      // Priority 2 (RIGHT ANSWER): rotate away from lastSubKey AND avoid repeating similar questions back-to-back!
+      if (avoidSub && unseen.length > 0) {
+        const diffSub = unseen.find(cq => (cq.subKey || ('custom_' + cq.subtype)) !== avoidSub);
+        if (diffSub) return toQuestionObj(diffSub);
       }
-      return generateTopicQuestion(t.num, diff, baseK + 99 + Math.floor(Math.random() * 500), forceMcq);
+      if (unseen.length > 0) return toQuestionObj(unseen[0]);
+
+      // All seen in this tier: pick least-recently-seen distinct question rather than repeating immediately
+      const lastId = (ts.seenIds || [])[ts.seenIds.length - 1];
+      const freshPool = pool.filter(cq => ('custom_' + cq.id) !== lastId && ('custom_' + cq.id) !== excludeId);
+      const srcPool = freshPool.length ? freshPool : pool;
+      return toQuestionObj(srcPool[Math.floor(Math.random() * srcPool.length)]);
     }
 
     function pickNextTopicQuestion(topicId) {
       const ts = state.topics[topicId];
-      // If student missed the previous question, LOCK on that exact difficulty & keep serving BRAND-NEW similar questions until mastered!
+      // If student missed the previous question, LOCK on that exact difficulty AND exact subtype with NEW numbers!
       if (ts.remediationLock) {
-        const q = pickUnseenQuestion(topicId, ts.remediationLock.diff, false);
-        q.isRemediation = true;
+        const q = pickUnseenQuestion(topicId, ts.remediationLock.diff, false, {
+          requiredSubKey: ts.remediationLock.subKey,
+          requiredQuestion: ts.remediationLock.question || '',
+          excludeId: ts.remediationLock.id || null
+        });
+        if (q) q.isRemediation = true;
         return q;
       }
       const allDone = ts.tierCorrect[1] >= TIER_GOAL && ts.tierCorrect[2] >= TIER_GOAL && ts.tierCorrect[3] >= TIER_GOAL;
       const d = allDone ? (ts.currentDiff || 1) : getRequiredTier(ts);
       ts.currentDiff = d;
-      return pickUnseenQuestion(topicId, d, false);
+      // Rotate away from lastSubKey so correct answers always bring a DIFFERENT problem type!
+      return pickUnseenQuestion(topicId, d, false, { avoidSubKey: ts.lastSubKey || null });
     }
 
     function build15QuestionTest(topicId) {
       const qList = [];
       const localSeen = new Set();
+      // Priority 1: dedicated Test (diff = 4) questions uploaded for this topic
+      const dedicated = getCustomPool(topicId, 4);
+      if (dedicated.length > 0) {
+        return seededShuffle(dedicated, Date.now() + Math.floor(Math.random() * 100000)).slice(0, 15).map(cq => ({
+          id: 'custom_' + cq.id, topic: cq.topic, diff: 4, k: -1,
+          subKey: cq.subKey || ('custom_' + cq.subtype),
+          subtype: cq.subtype || 'Mavzu testi (15 test)', type: 'mcq',
+          question: cq.question,
+          options: seededShuffle(cq.options || [], Date.now() + Math.floor(Math.random() * 100000)),
+          answer: cq.answer, image: cq.image || '',
+          hint: cq.hint || '', trap: cq.trap || '',
+          steps: Array.isArray(cq.steps) ? cq.steps : [],
+          tip: cq.tip || ''
+        }));
+      }
+      // Fallback: pick 5 from A, 5 from B, 5 from C if dedicated Test pool is still empty
       [1, 2, 3].forEach(d => {
-        for (let i = 0; i < 5; i++) {
-          let q = pickUnseenQuestion(topicId, d, true);
-          let guard = 0;
-          while (localSeen.has(q.id) && guard < 30) {
-            const t = TOPICS.find(x => x.id === topicId);
-            q = generateTopicQuestion(t.num, d, Math.floor(Math.random() * getTopicTierCount(d)), true);
-            guard++;
-          }
-          localSeen.add(q.id);
-          qList.push(q);
-        }
+        const tierPool = getCustomPool(topicId, d);
+        if (!tierPool.length) return;
+        const picked = seededShuffle(tierPool, Date.now() + d * 97).slice(0, 5);
+        picked.forEach(cq => {
+          const q = {
+            id: 'custom_' + cq.id, topic: cq.topic, diff: Number(cq.diff), k: -1,
+            subKey: cq.subKey || ('custom_' + cq.subtype),
+            subtype: cq.subtype || 'Qoʻshimcha test (Word)', type: 'mcq',
+            question: cq.question,
+            options: seededShuffle(cq.options || [], Date.now() + Math.floor(Math.random() * 100000)),
+            answer: cq.answer, image: cq.image || '',
+            hint: cq.hint || '', trap: cq.trap || '',
+            steps: Array.isArray(cq.steps) ? cq.steps : [],
+            tip: cq.tip || ''
+          };
+          if (!localSeen.has(q.id)) { localSeen.add(q.id); qList.push(q); }
+        });
       });
       return qList;
     }
 
     function buildMistakeReviewQueue(topicId, mistakes) {
-      return mistakes.map(m => pickUnseenQuestion(topicId, m.diff, false));
+      return mistakes.map(m => pickUnseenQuestion(topicId, m.diff, false)).filter(Boolean);
     }
 
     function pickNextMixedQuestion() {
-      const t = TOPICS[Math.floor(Math.random() * TOPICS.length)];
-      const d = 1 + Math.floor(Math.random() * 3);
-      return pickUnseenQuestion(t.id, d, false);
+      const pool = (state.customQuestions || []).filter(cq => !cq.deleted && !cq.overrideId);
+      if (!pool.length) return null;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      return pickUnseenQuestion(pick.topic, pick.diff, false);
     }
 
     // =========================================================================
@@ -3602,7 +4909,7 @@
       document.getElementById('statNetScore').textContent = net;
       document.getElementById('overallBarText').textContent = overall + '%';
       document.getElementById('overallBarFill').style.width = overall + '%';
-      document.getElementById('bankTotalCount').textContent = TOPICS.length * POOL_PER_TOPIC + (state.customQuestions || []).length;
+      document.getElementById('bankTotalCount').textContent = (state.customQuestions || []).filter(x => !x.deleted && !x.overrideId).length;
       document.getElementById('btnSoundToggle').innerHTML = `<i data-lucide="${state.soundOn ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
     }
 
@@ -3658,7 +4965,7 @@
         const done = m >= 100;
         const unlocked = isTopicUnlocked(t.num);
         const hasWeak = ts.lastTestMistakes && ts.lastTestMistakes.length > 0;
-        const seenCnt = Math.min((ts.seenIds || []).length, POOL_PER_TOPIC);
+        const seenCnt = Math.min((ts.seenIds || []).length, 45);
         return `
           <div class="topic-card rounded-xl p-2.5 sm:p-3.5 border ${unlocked ? `bg-white ${done ? 'border-emerald-300' : 'border-slate-200'} shadow-sm` : 'bg-slate-50 border-slate-200 opacity-70'} flex flex-col justify-between gap-2">
             <div class="space-y-1">
@@ -3668,7 +4975,7 @@
                   ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold"><i data-lucide="lock" class="w-3 h-3"></i> Yopiq</span>`
                   : ts.bestTestScore !== null
                     ? `<span class="px-1.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10px] font-bold">Test: ${ts.bestTestScore}/15</span>`
-                    : `<span class="text-[10px] font-semibold text-slate-400">${seenCnt}/200</span>`}
+                    : `<span class="text-[10px] font-semibold text-slate-400">${seenCnt}/45</span>`}
               </div>
               <h3 class="text-xs sm:text-sm font-extrabold ${unlocked ? 'text-slate-900' : 'text-slate-500'} leading-snug">${t.title}</h3>
             </div>
@@ -3770,7 +5077,7 @@
       document.getElementById('pracTypeBadge').textContent = currentQ.type === 'mcq' ? 'Test' : currentQ.type === 'fill' ? 'Toʻldirish' : 'Masala';
 
       const ts = state.topics[currentQ.topic];
-      document.getElementById('pracPoolBadge').textContent = `${Math.min((ts.seenIds || []).length, POOL_PER_TOPIC)}/200`;
+      const _tPoolLen = getCustomPool(activeTopicId, 1).length + getCustomPool(activeTopicId, 2).length + getCustomPool(activeTopicId, 3).length + getCustomPool(activeTopicId, 4).length; document.getElementById('pracPoolBadge').textContent = `${Math.min((ts.seenIds || []).length, _tPoolLen)}/${_tPoolLen}`;
 
       const remBanner = document.getElementById('remediationBanner');
       remBanner.classList.toggle('hidden', !(activeMode === 'topic' && ts.remediationLock));
@@ -3827,14 +5134,37 @@
         currentQ = pickNextTopicQuestion(activeTopicId);
       }
 
+      if (!currentQ) {
+        showToast('Bu mavzu va daraja uchun hali savol joylanmagan! Baza boʻlimidan Word orqali qoʻshing.');
+        switchView('dashboard');
+        return;
+      }
+
+      if (currentQ && !String(currentQ.id || '').startsWith('custom_')) {
+        const _ov = getQuestionOverride(currentQ.id);
+        if (_ov) {
+          currentQ = { ...currentQ, ..._ov, id: currentQ.id, type: 'mcq', options: seededShuffle(_ov.options || currentQ.options || [], Date.now()) };
+        }
+      }
+
       // Immediately mark BOTH ID and question text as seen so it NEVER repeats!
       const ts = state.topics[currentQ.topic];
       if (!Array.isArray(ts.seenIds)) ts.seenIds = [];
       if (!Array.isArray(ts.seenTexts)) ts.seenTexts = [];
       let changed = false;
-      if (!ts.seenIds.includes(currentQ.id)) { ts.seenIds.push(currentQ.id); changed = true; }
+      state.totalGiven = (state.totalGiven || 0) + 1;
+      ts.givenCount = (ts.givenCount || 0) + 1;
+      changed = true;
+      if (!ts.seenIds.includes(currentQ.id)) {
+        ts.seenIds.push(currentQ.id);
+        if (ts.seenIds.length > 150) ts.seenIds = ts.seenIds.slice(-150);
+      }
       const tk = qTextKey(currentQ.question);
-      if (tk && !ts.seenTexts.includes(tk)) { ts.seenTexts.push(tk); changed = true; }
+      if (tk && !ts.seenTexts.includes(tk)) {
+        ts.seenTexts.push(tk);
+        if (ts.seenTexts.length > 60) ts.seenTexts = ts.seenTexts.slice(-60);
+        changed = true;
+      }
       if (changed) saveState();
 
       document.getElementById('hintBox').classList.add('hidden');
@@ -3850,6 +5180,17 @@
       updatePracticeHeader();
       document.getElementById('qSubtypeLabel').textContent = 'Savol:';
       document.getElementById('qText').innerHTML = currentQ.question.replace(/\n/g, '<br/>');
+      const qImgWrap = document.getElementById('qImageWrap');
+      const qImgEl = document.getElementById('qImageEl');
+      if (qImgWrap && qImgEl) {
+        if (currentQ.image) {
+          qImgEl.src = currentQ.image;
+          qImgWrap.classList.remove('hidden');
+        } else {
+          qImgEl.src = '';
+          qImgWrap.classList.add('hidden');
+        }
+      }
 
       const ansArea = document.getElementById('qAnswerArea');
       if (currentQ.type === 'mcq') {
@@ -3921,6 +5262,79 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function applyScoreRulesUI() {
+      const btnHint = document.getElementById('btnHint');
+      if (btnHint) {
+        const sp = btnHint.querySelector('span');
+        if (sp) sp.textContent = `Maslahat (−${SCORE_RULES.hint})`;
+      }
+      const hmTitle = document.getElementById('hintModalTitle');
+      if (hmTitle) hmTitle.textContent = `Ogohlantirish: −${SCORE_RULES.hint} ball`;
+      const hmPen = document.getElementById('hintModalPenalty');
+      if (hmPen) hmPen.textContent = `${SCORE_RULES.hint} ball olib tashlanadi`;
+      const hmBtn = document.getElementById('hintConfirmBtnLbl');
+      if (hmBtn) hmBtn.textContent = `Ha, koʻrish (−${SCORE_RULES.hint})`;
+
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('cfgHintPen', SCORE_RULES.hint);
+      setVal('cfgSolPen', SCORE_RULES.solution || 0);
+      [1, 2, 3, 4].forEach(d => {
+        setVal('cfgPlus' + d, SCORE_RULES.plus[d] ?? 15);
+        setVal('cfgMinus' + d, SCORE_RULES.minus[d] ?? 7);
+      });
+    }
+
+    function applyScoreRulesObj(obj) {
+      if (!obj || typeof obj !== 'object') return;
+      if (obj.hint !== undefined && Number.isFinite(Number(obj.hint))) SCORE_RULES.hint = Math.max(0, Number(obj.hint));
+      if (obj.solution !== undefined && Number.isFinite(Number(obj.solution))) SCORE_RULES.solution = Math.max(0, Number(obj.solution));
+      [1, 2, 3, 4].forEach(d => {
+        if (obj.plus && obj.plus[d] !== undefined && Number.isFinite(Number(obj.plus[d]))) SCORE_RULES.plus[d] = Math.max(0, Number(obj.plus[d]));
+        if (obj.minus && obj.minus[d] !== undefined && Number.isFinite(Number(obj.minus[d]))) SCORE_RULES.minus[d] = Math.max(0, Number(obj.minus[d]));
+      });
+      try { localStorage.setItem('pm_score_rules_v1', JSON.stringify(SCORE_RULES)); } catch (e) {}
+      applyScoreRulesUI();
+    }
+
+    async function loadScoreRulesFromCloud() {
+      try {
+        const local = JSON.parse(localStorage.getItem('pm_score_rules_v1') || 'null');
+        if (local) applyScoreRulesObj(local);
+      } catch (e) {}
+      try {
+        const res = await freshGet(`${FIREBASE_BASE}/settings/scoring.json`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data) applyScoreRulesObj(data);
+        }
+      } catch (e) {}
+      applyScoreRulesUI();
+    }
+
+    async function saveScoreRulesToCloud() {
+      const readNum = (id, fb) => {
+        const v = Number(document.getElementById(id)?.value);
+        return Number.isFinite(v) && v >= 0 ? Math.round(v) : fb;
+      };
+      const next = {
+        hint: readNum('cfgHintPen', SCORE_RULES.hint),
+        solution: readNum('cfgSolPen', SCORE_RULES.solution || 0),
+        plus: { 1: readNum('cfgPlus1', 10), 2: readNum('cfgPlus2', 15), 3: readNum('cfgPlus3', 20), 4: readNum('cfgPlus4', 15) },
+        minus: { 1: readNum('cfgMinus1', 5), 2: readNum('cfgMinus2', 7), 3: readNum('cfgMinus3', 10), 4: readNum('cfgMinus4', 7) }
+      };
+      applyScoreRulesObj(next);
+      try {
+        const res = await fetch(`${FIREBASE_BASE}/settings/scoring.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(next)
+        });
+        const badge = document.getElementById('scoreRuleSavedBadge');
+        if (res.ok && badge) badge.textContent = 'Bulutda saqlandi ✓';
+      } catch (e) {}
+      showToast('Ball sozlamalari saqlandi!');
+    }
+
     function confirmUseHint() {
       document.getElementById('modalHintConfirm').classList.add('hidden');
       if (answeredCurrent || usedHint) return;
@@ -3937,15 +5351,22 @@
       document.getElementById('hintText').textContent = currentQ.hint || 'Savol shartini boʻlaklarga boʻlib oʻqing va qoidani eslang.';
       document.getElementById('hintBox').classList.remove('hidden');
       document.getElementById('btnHint').disabled = true;
-      showToast('Maslahat ochildi (−3 ball)');
+      showToast(`Maslahat ochildi (−${pen} ball)`);
       if (window.lucide) lucide.createIcons();
     }
 
     function revealSolution() {
+      const solPen = Number(SCORE_RULES.solution || 0);
       state.solutionViews++;
       const ts = state.topics[currentQ.topic];
       ts.solutionViews++;
-      logActivity('solution', currentQ.topic, `Yechimni koʻrdi · ${currentQ.subtype}`, 0);
+      if (solPen > 0) {
+        state.minusScore += solPen;
+        ts.minusScore += solPen;
+        updateHeaderAndStats();
+        showToast(`Yechim ochildi (−${solPen} ball)`);
+      }
+      logActivity('solution', currentQ.topic, `Yechimni koʻrdi · ${currentQ.subtype}`, solPen > 0 ? -solPen : 0);
       saveState();
 
       const t = TOPICS.find(x => x.id === currentQ.topic);
@@ -4001,8 +5422,9 @@
 
       ts.totalAnswered++;
       state.totalTimeSec += elapsedSec;
-      const ptsDelta = correct ? SCORE_RULES.plus[currentQ.diff] : SCORE_RULES.minus[currentQ.diff];
-      const tierLbl = currentQ.diff === 1 ? 'A' : currentQ.diff === 2 ? 'B' : 'C';
+      const ptsDelta = correct ? (SCORE_RULES.plus[currentQ.diff] ?? 15) : (SCORE_RULES.minus[currentQ.diff] ?? 7);
+      const tierLbl = currentQ.diff === 1 ? 'A' : currentQ.diff === 2 ? 'B' : currentQ.diff === 3 ? 'C' : 'Test';
+      ts.lastSubKey = currentQ.subKey;
       logActivity(correct ? 'correct' : 'wrong', topicId, `${tierLbl} · ${currentQ.subtype} (${elapsedSec}s)`, correct ? ptsDelta : -ptsDelta);
 
       if (correct) {
@@ -4022,7 +5444,7 @@
         }
         if (activeMode === 'test' || activeMode === 'review') {
           sessionCorrect++;
-          if (activeMode === 'test') testTierScore[currentQ.diff]++;
+          if (activeMode === 'test') { const _td = currentQ.diff === 4 ? 2 : currentQ.diff; testTierScore[_td] = (testTierScore[_td] || 0) + 1; }
         }
       } else {
         ts.totalWrong++; ts.minusScore += ptsDelta; state.minusScore += ptsDelta;
@@ -4031,7 +5453,7 @@
 
         // ENGAGE MASTERY LOCK: keep serving brand-new similar questions until mastered!
         if (activeMode === 'topic') {
-          ts.remediationLock = { diff: currentQ.diff, subKey: currentQ.subKey, subtype: currentQ.subtype };
+          ts.remediationLock = { diff: currentQ.diff, subKey: currentQ.subKey, subtype: currentQ.subtype, question: currentQ.question, id: currentQ.id };
         }
         if (activeMode === 'test') {
           testMistakes.push({ diff: currentQ.diff, subtype: currentQ.subtype });
@@ -4212,6 +5634,7 @@
               streak: d.bestStreak || d.streak || 0,
               hints: d.hintCount || 0,
               solutions: d.solutionViews || 0,
+              given: d.totalGiven || 0,
               avgTime: ans > 0 ? Math.round((d.totalTimeSec || 0) / ans) : 999
             });
           });
@@ -4229,7 +5652,7 @@
             plus: state.plusScore, minus: state.minusScore, net: state.plusScore - state.minusScore,
             ans, corr, wrong, acc: ans > 0 ? Math.round((corr / ans) * 100) : 0,
             mastery: Math.round(masterySum / TOPICS.length), streak: state.bestStreak,
-            hints: state.hintCount, solutions: state.solutionViews,
+            hints: state.hintCount, solutions: state.solutionViews, given: state.totalGiven || 0,
             avgTime: ans > 0 ? Math.round((state.totalTimeSec || 0) / ans) : 999
           });
         }
@@ -4321,34 +5744,172 @@
       }
     }
 
-    function renderQuestionBank() {
-      const tid = document.getElementById('bankTopicSel').value || 't1';
-      const t = TOPICS.find(x => x.id === tid) || TOPICS[0];
-      const diff = Number(document.getElementById('bankDiffSel').value || 1);
-      const startK = Number(document.getElementById('bankPageSel').value || 0);
-      const maxK = getTopicTierCount(diff);
-      const endK = Math.min(startK + 20, maxK);
-      const bCls = diff === 1 ? 'bg-emerald-100 text-emerald-700' : diff === 2 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700';
-      const bLbl = diff === 1 ? 'A · Oson' : diff === 2 ? 'B · Oʻrtacha' : 'C · Qiyin';
+    let _showAllTopicCounts = false;
+    function updateBankTopicDropdownCounts() {
+      const bSel = document.getElementById('bankTopicSel');
+      const aSel = document.getElementById('adminTopicSel');
+      [bSel, aSel].forEach(sel => {
+        if (!sel) return;
+        Array.from(sel.options).forEach(opt => {
+          const t = TOPICS.find(x => x.id === opt.value);
+          if (!t) return;
+          const c1 = getCustomPool(t.id, 1).length;
+          const c2 = getCustomPool(t.id, 2).length;
+          const c3 = getCustomPool(t.id, 3).length;
+          const c4 = getCustomPool(t.id, 4).length;
+          const sum = c1 + c2 + c3 + c4;
+          opt.text = `${t.num}. ${t.title.slice(0, 24)} (${sum > 0 ? `A:${c1} B:${c2} C:${c3} T:${c4}` : '0'})`;
+        });
+      });
+    }
 
-      const cards = [];
-      for (let k = startK; k < endK; k++) {
-        const q = generateTopicQuestion(t.num, diff, k, false);
-        cards.push(`
-          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 space-y-1">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-[10px] font-extrabold text-slate-500">#${k + 1} · ${q.subtype}</span>
-              <span class="px-1.5 py-0.5 rounded ${bCls} text-[10px] font-bold">${bLbl}</span>
-            </div>
-            <div class="text-xs font-bold text-slate-900 leading-snug">${q.question.replace(/\n/g, '<br/>')}</div>
-            <div class="text-[11px] font-extrabold text-emerald-700">Javob: ${q.answer}${q.unit && !String(q.answer).includes(q.unit) ? ' ' + q.unit : ''}</div>
-            <ol class="list-decimal list-inside text-[11px] text-slate-600 space-y-0.5 bg-white rounded-lg p-1.5 border border-slate-100">
-              ${(q.steps || []).map(st => `<li>${st}</li>`).join('')}
-            </ol>
-          </div>
-        `);
+    function renderBankTopicCountsGrid(activeTid) {
+      const grid = document.getElementById('bankTopicCountsGrid');
+      const togBtn = document.getElementById('btnToggleAllCounts');
+      if (!grid) return;
+      const rows = TOPICS.map(t => {
+        const c1 = getCustomPool(t.id, 1).length;
+        const c2 = getCustomPool(t.id, 2).length;
+        const c3 = getCustomPool(t.id, 3).length;
+        const c4 = getCustomPool(t.id, 4).length;
+        return { t, c1, c2, c3, c4, total: c1 + c2 + c3 + c4 };
+      });
+      const nonZero = rows.filter(r => r.total > 0);
+      const listToShow = _showAllTopicCounts ? rows : (nonZero.length ? nonZero : rows.slice(0, 6));
+      if (togBtn) {
+        togBtn.textContent = _showAllTopicCounts ? 'Faqat savoli borlar' : `Barchasi (52) · Bor: ${nonZero.length}`;
       }
-      document.getElementById('bankList').innerHTML = cards.join('');
+      grid.innerHTML = listToShow.map(r => {
+        const isActive = r.t.id === activeTid;
+        const cls = r.total > 0
+          ? (isActive ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-800 border-blue-200 hover:bg-blue-50')
+          : (isActive ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-400 border-slate-200 hover:bg-slate-100');
+        return `<button type="button" data-pick-topic="${r.t.id}" class="px-2 py-1 rounded-lg border text-[10px] font-bold transition ${cls}" title="${r.t.num}. ${r.t.title}">
+          ${r.t.num}-mavzu: <b>${r.total}</b>${r.total > 0 ? ` <span class="opacity-80">(${r.c1}/${r.c2}/${r.c3}/T:${r.c4})</span>` : ''}
+        </button>`;
+      }).join('');
+      grid.querySelectorAll('button[data-pick-topic]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('bankTopicSel').value = btn.dataset.pickTopic;
+          renderQuestionBank();
+        });
+      });
+    }
+
+    function renderQuestionBank() {
+      updateBankTopicDropdownCounts();
+      const tid = document.getElementById('bankTopicSel').value || 't1';
+      const diff = Number(document.getElementById('bankDiffSel').value || 1);
+      const t = TOPICS.find(x => x.id === tid) || TOPICS[0];
+      renderBankTopicCountsGrid(tid);
+
+      const dSel = document.getElementById('bankDiffSel');
+      if (dSel) {
+        const c1 = getCustomPool(tid, 1).length;
+        const c2 = getCustomPool(tid, 2).length;
+        const c3 = getCustomPool(tid, 3).length;
+        const c4 = getCustomPool(tid, 4).length;
+        dSel.options[0].text = `A — Oson (${c1} ta)`;
+        dSel.options[1].text = `B — Oʻrtacha (${c2} ta)`;
+        dSel.options[2].text = `C — Qiyin (${c3} ta)`;
+        if (dSel.options[3]) dSel.options[3].text = `Test — 15 talik (${c4} ta)`;
+      }
+
+      const qSearchEl = document.getElementById('bankSearchInp');
+      const scopeEl = document.getElementById('bankSearchScope');
+      const clearBtn = document.getElementById('btnClearBankSearch');
+      const query = (qSearchEl ? qSearchEl.value : '').trim().toLowerCase();
+      const scope = scopeEl ? scopeEl.value : 'all';
+      if (clearBtn) clearBtn.classList.toggle('hidden', !query);
+
+      let list;
+      if (query) {
+        const source = scope === 'topic'
+          ? (state.customQuestions || []).filter(cq => !cq.deleted && !cq.overrideId && cq.topic === tid)
+          : (state.customQuestions || []).filter(cq => !cq.deleted && !cq.overrideId);
+        list = source.filter(q => {
+          const hay = [
+            q.question || '',
+            q.answer || '',
+            q.hint || '',
+            ...(Array.isArray(q.options) ? q.options : []),
+            ...(Array.isArray(q.steps) ? q.steps : [])
+          ].join(' ').toLowerCase();
+          return hay.includes(query);
+        });
+      } else {
+        list = getCustomPool(tid, diff);
+      }
+
+      const cntEl = document.getElementById('bankFilteredCount');
+      if (cntEl) cntEl.textContent = list.length;
+
+      const bankEl = document.getElementById('bankList');
+      if (!list.length) {
+        bankEl.innerHTML = query
+          ? `<div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-xs font-bold text-slate-500">«${query}» boʻyicha savol topilmadi.</div>`
+          : `
+          <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center space-y-1">
+            <div class="text-xs font-extrabold text-slate-600">${t.num}-mavzu (${diff === 1 ? 'A · Oson' : diff === 2 ? 'B · Oʻrtacha' : diff === 3 ? 'C · Qiyin' : 'Test (15 talik)'}) boʻsh</div>
+            <div class="text-[11px] text-slate-500">Yuqoridagi Word (.docx) boʻlimi orqali bu mavzuga savollaringizni joylang.</div>
+          </div>
+        `;
+        return;
+      }
+
+      bankEl.innerHTML = list.map((q, idx) => {
+        const qt = TOPICS.find(x => x.id === q.topic);
+        const qd = Number(q.diff);
+        const bCls = qd === 1 ? 'bg-emerald-100 text-emerald-700' : qd === 2 ? 'bg-amber-100 text-amber-700' : qd === 3 ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-indigo-700';
+        const bLbl = qd === 1 ? 'A · Oson' : qd === 2 ? 'B · Oʻrtacha' : qd === 3 ? 'C · Qiyin' : 'Test (15 talik)';
+        return `
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 space-y-1">
+          <div class="flex items-center justify-between gap-1 flex-wrap">
+            <span class="text-[10px] font-extrabold text-slate-500">#${idx + 1} · ${qt ? qt.num + '-mavzu' : q.topic} · ${q.subtype || 'Word testi'}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="px-1.5 py-0.5 rounded ${bCls} text-[10px] font-bold">${bLbl}</span>
+              ${isAdminUser() ? `<button type="button" data-edit-bank-id="${q.id}" class="px-1.5 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold">Tahrirlash</button>` : ''}
+              ${isAdminUser() ? `<button type="button" data-del-bank-id="${q.id}" class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[10px] font-bold">Oʻchirish</button>` : ''}
+            </div>
+          </div>
+          <div class="text-xs font-bold text-slate-900 leading-snug">${String(q.question || '').replace(/\n/g, '<br/>')}</div>
+          ${q.image ? `<img src="${q.image}" alt="Savol rasmi" class="max-h-36 w-auto max-w-full rounded-lg border border-slate-200 bg-white object-contain" />` : ''}
+          <div class="text-[10px] text-slate-600">${(q.options || []).map((o, i) => `<span class="${o === q.answer ? 'font-extrabold text-emerald-700' : ''}">${['A','B','C','D','E'][i]}) ${o}</span>`).join(' &nbsp;·&nbsp; ')}</div>
+          <div class="text-[11px] font-extrabold text-emerald-700">Javob: ${q.answer}</div>
+          ${q.hint ? `<div class="text-[10px] text-amber-800 bg-amber-50 border border-amber-100 rounded px-1.5 py-1"><b>Maslahat:</b> ${q.hint}</div>` : `<div class="text-[10px] text-slate-400 italic">Maslahat kiritilmagan</div>`}
+          ${Array.isArray(q.steps) && q.steps.length ? `<ol class="list-decimal list-inside text-[11px] text-slate-600 space-y-0.5 bg-white rounded-lg p-1.5 border border-slate-100">${q.steps.map(st => `<li>${st}</li>`).join('')}</ol>` : `<div class="text-[10px] text-slate-400 italic">Yechim kiritilmagan</div>`}
+        </div>
+      `;
+      }).join('');
+
+      bankEl.querySelectorAll('button[data-edit-bank-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = (state.customQuestions || []).find(x => x.id === btn.dataset.editBankId);
+          if (item) openEditQuestionModal(item, true);
+        });
+      });
+      bankEl.querySelectorAll('button[data-del-bank-id]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!btn.dataset.armed) {
+            btn.dataset.armed = '1';
+            btn.textContent = 'Ha, oʻchirish';
+            btn.className = 'px-1.5 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold';
+            setTimeout(() => {
+              if (btn.isConnected && btn.dataset.armed) {
+                delete btn.dataset.armed;
+                btn.textContent = 'Oʻchirish';
+                btn.className = 'px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[10px] font-bold';
+              }
+            }, 4000);
+            return;
+          }
+          const delId = btn.dataset.delBankId;
+          state.customQuestions = (state.customQuestions || []).filter(x => x.id !== delId);
+          saveState(); updateHeaderAndStats(); renderQuestionBank(); renderAdminPanel();
+          showToast('Savol bazadan oʻchirildi');
+          await pushQuestionsSnapshotToCloud();
+        });
+      });
     }
 
     function openTeacherModal(defaultTab) {
@@ -4494,23 +6055,465 @@
     }
 
     // Word Parser & Cloud Sync
-    function parseWordQuestionsText(rawText, topicId, diff) {
+    // =========================================================================
+    // 10B. AUTO HINT + WORKED SOLUTION ENGINE & QUESTION EDITOR
+    // =========================================================================
+    function safeEvalArithmeticExpr(text) {
+      const cleaned = String(text || '')
+        .replace(/×|·|\*/g, '*')
+        .replace(/÷|:/g, '/')
+        .replace(/−|–/g, '-')
+        .replace(/,/g, '.');
+      const m = cleaned.match(/[\d\(\)][\d\s\+\-\*\/\(\)\.]{1,40}[\d\)]/);
+      if (!m) return null;
+      const expr = m[0].trim();
+      if (!/[\+\-\*\/]/.test(expr)) return null;
+      if (!/^[\d\s\+\-\*\/\(\)\.]+$/.test(expr)) return null;
+      try {
+        // Safe pure-math evaluation via Function on strictly whitelisted chars
+        const val = Function(`"use strict"; return (${expr});`)();
+        if (typeof val === 'number' && Number.isFinite(val)) {
+          const prettyExpr = expr.replace(/\*/g, ' × ').replace(/\//g, ' ÷ ').replace(/\s+/g, ' ').trim();
+          const prettyVal = Number.isInteger(val) ? String(val) : String(Number(val.toFixed(4)));
+          return { expr: prettyExpr, val: prettyVal, num: val };
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function autoBuildHelpAndSolution(question, answer, topicId, diff = 1, options = []) {
+      const q = String(question || '').trim();
+      const qL = q.toLowerCase();
+      const ans = String(answer ?? '').trim();
+      const t = TOPICS.find(x => x.id === topicId);
+      const tNum = t ? t.num : 0;
+      const nums = (q.match(/\d+(?:[.,]\d+)?/g) || []).slice(0, 6);
+      const arith = safeEvalArithmeticExpr(q);
+
+      const TOPIC_HELP = {
+        1:  { h: 'Son va raqam farqini eslang; oraliqdagi sonlarni sanashda chetki sonlar kirishi yoki kirmasligini tekshiring.', tip: '«Orasida» → b − a − 1; «dan ... gacha (chetlari bilan)» → b − a + 1.' },
+        2:  { h: 'Oʻngdan chapga xonalarni ajrating: birlar, oʻnlar, yuzlar, minglar.', tip: 'Xona raqami bilan uning qiymati (×10, ×100, ×1000) farq qiladi.' },
+        3:  { h: 'Yaxlitlanadigan xonadan keyingi birinchi raqamga qarang: 0–4 oʻzgarmaydi, 5–9 boʻlsa +1.', tip: 'Yuzlargacha yaxlitlashda oʻnlar xonasiga qaraladi.' },
+        4:  { h: 'Rim raqamlarida kichik belgi kattasidan oldin kelsa ayiriladi, keyin kelsa qoʻshiladi.', tip: 'I=1, V=5, X=10, L=50, C=100, D=500, M=1000.' },
+        5:  { h: 'Son nurida oʻngga (+), chapga (−) siljishini aniqlang; oʻrta nuqta (A+B)÷2.', tip: 'Ikki nuqta orasidagi masofa = katta koordinata − kichik koordinata.' },
+        6:  { h: 'Birinchi koordinata x (gorizontal), ikkinchisi y (vertikal) ekanligini eslang.', tip: 'OX dan masofa = |y|, OY dan masofa = |x|.' },
+        7:  { h: 'Yigʻindisi 10, 100 yoki 1000 boʻladigan qulay juftlarni birinchi qoʻshing.', tip: 'Gauss formulasi: 1+2+...+n = n(n+1)÷2.' },
+        8:  { h: 'Umumiy koʻpaytuvchini qavs tashqarisiga chiqaring yoki 25×4=100 kabi juftlardan foydalaning.', tip: 'a·b + a·c = a·(b + c).' },
+        9:  { h: 'Boʻlinuvchi = boʻluvchi × boʻlinma + qoldiq. Qoldiq doim boʻluvchidan kichik!', tip: 'Eng katta qoldiq = boʻluvchi − 1.' },
+        10: { h: 'Amallar tartibi: avval qavs ichi, soʻng koʻpaytirish va boʻlish, oxirida qoʻshish va ayirish.', tip: 'Chapdan oʻngga shoshilib hisoblamang.' },
+        11: { h: 'Harflar oʻrniga berilgan sonlarni qoʻyib, amallar tartibiga koʻra hisoblang.', tip: 'Son va harf orasida koʻpaytirish belgisi bor.' },
+        12: { h: 'Kvadrat — sonni 2 marta, kub — sonni 3 marta oʻziga koʻpaytirish.', tip: 'a² = a×a, a³ = a×a×a.' },
+        13: { h: 'Boʻluvchilar juft-juft boʻlib keladi; 1 va sonning oʻzini ham unutmang.', tip: '1 dan N gacha k ga karralilar soni = ⌊N / k⌋.' },
+        14: { h: 'Boʻlinish belgisini qoʻllang: 3/9 uchun raqamlar yigʻindisi, 2/5/10 uchun oxirgi raqam.', tip: '4 ga boʻlinish oxirgi 2 raqamga bogʻliq.' },
+        15: { h: 'Tub son faqat 1 ga va oʻziga boʻlinadi. 1 tub ham, murakkab ham emas.', tip: '2 — yagona juft tub son.' },
+        16: { h: '«Eng koʻp teng paket/boʻlak» degan masalada EKUB topiladi.', tip: 'EKUB — umumiy boʻluvchilarning eng kattasi.' },
+        17: { h: '«Yana qachon birga uchrashadi/takrorlanadi?» degan masalada EKUK topiladi.', tip: 'EKUK(a,b) = a×b ÷ EKUB(a,b).' },
+        18: { h: 'Nomaʼlum (x) ni bir tomonda qoldiring; ishora tenglikning narigi tomoniga teskari boʻlib oʻtadi.', tip: 'Topilgan x ni asl tenglamaga qoʻyib tekshiring.' },
+        19: { h: 'Eng kichik nomaʼlum qiymatni x deb belgilab, shart boʻyicha tenglama tuzing.', tip: 'Kichigi = (Yigʻindi − Ayirma) ÷ 2.' },
+        20: { h: 'Tengliklarni qoʻshish yoki ayirish orqali bitta nomaʼlumni yoʻqoting.', tip: 'Oʻxshash hadlarni ustunma-ustun qoʻshing.' },
+        21: { h: 'Toʻgʻri kasrda surat maxrajdan kichik, notoʻgʻri kasrda katta yoki teng.', tip: 'Surat — olingan qism, maxraj — jami boʻlak.' },
+        22: { h: 'Surat va maxrajni EKUB ga boʻlib qisqartiring; umumiy maxraj — EKUK.', tip: 'Kasrni bir xil songa boʻlsangiz qiymati oʻzgarmaydi.' },
+        23: { h: 'Kasrlarni umumiy maxrajga keltiring yoki koʻndalang koʻpaytirib taqqoslang.', tip: 'Surati bir xil boʻlsa, maxraji kichigi katta.' },
+        24: { h: 'Avval umumiy maxraj toping, soʻng suratlarni qoʻshing/ayiring.', tip: 'Natija qisqaruvchi boʻlsa, oxirigacha qisqartiring.' },
+        25: { h: 'Butun va kasr qismlarini alohida-alohida hisoblang.', tip: 'Surat maxrajga teng yoki katta chiqsa, butun ajrating.' },
+        26: { h: 'Koʻpaytirishdan oldin qisqartiring; boʻlishda ikkinchi kasrni teskarisiga koʻpaytiring.', tip: 'a/b ÷ c/d = a/b × d/c.' },
+        27: { h: 'Sonning kasr qismini topish uchun maxrajga boʻling va suratga koʻpaytiring.', tip: 'Sonning qismi = Son ÷ maxraj × surat.' },
+        28: { h: 'Qismiga koʻra butunni topish uchun qiymatni suratga boʻlib, maxrajga koʻpaytiring.', tip: 'Avval 1 qismni toping!' },
+        29: { h: 'Oʻnli kasrlarni vergulini bir ustunga keltirib, chapdan oʻngga taqqoslang.', tip: 'Oxiridagi nollar qiymatni oʻzgartirmaydi.' },
+        30: { h: 'Qoʻshish/ayirishda vergullar bir ustunda boʻlishi shart.', tip: 'Butun songa kerak boʻlsa ,0 qoʻshib yozing.' },
+        31: { h: 'Avval vergulni unutib koʻpaytiring, keyin oʻngdan jami verguldan keyingi raqamlar sonicha ajrating.', tip: 'Boʻlishda ikkala sonni 10/100 ga koʻpaytirib butunga keltiring.' },
+        32: { h: 'Masshtab va nisbatda barcha oʻlchamlarni bir xil birlikka (masalan, sm yoki m) keltiring.', tip: '1 m = 100 sm, 1 km = 1000 m.' },
+        33: { h: 'Foizni topishda 1% = 1/100 ekanligini eslang: sonni 100 ga boʻlib, foizga koʻpaytiring.', tip: '10%=÷10, 25%=÷4, 50%=÷2.' },
+        34: { h: 'Avval barcha oʻlchov birliklarini bir xil birlikka oʻtkazing (m, sm, g, kg, ml, l).', tip: '1 kg = 1000 g, 1 km = 1000 m, 1 l = 1000 ml.' },
+        35: { h: '1 soat = 60 daqiqa. Soatlar va daqiqalarni alohida hisoblang.', tip: 'Tugash = Boshlanish + Davomiylik.' },
+        36: { h: 'Masalani kichik bosqichlarga boʻling: avval nomaʼlum oraliq qiymatni toping.', tip: '«ta kam» → (−), «marta koʻp» → (×).' },
+        37: { h: 'Qarama-qarshi harakatda tezliklar qoʻshiladi, bir yoʻnalishda ayiriladi.', tip: 'S = v × t; t = S ÷ v; v = S ÷ t.' },
+        38: { h: 'Bir soat/kundagi ish unumdorliklarini (1/t₁ + 1/t₂) qoʻshing.', tip: 'Birgalikdagi vaqt = (t₁ × t₂) ÷ (t₁ + t₂).' },
+        39: { h: 'Ikkala kishi ham bir xil yoshga ulgʻayadi — yoshlar farqi HECH QACHON oʻzgarmaydi!', tip: 'Oʻtgan/kelajak yilda ikkalasiga bir xil son qoʻshing/ayiring.' },
+        40: { h: 'Kesma chizib, eng kichik miqdorni 1 qism deb oling.', tip: 'Avval 1 qism qiymatini toping.' },
+        41: { h: 'Ochiq burchak 180°, toʻgʻri burchak 90°, toʻliq burchak 360°.', tip: 'Parallel chiziqlar kesishmaydi.' },
+        42: { h: 'Uchburchak burchaklari yigʻindisi 180°, toʻrtburchakniki 360°.', tip: 'Diametr = 2 × radius.' },
+        43: { h: 'Perimetr — chekka tomonlar yigʻindisi; yuza — ichki maydon (a × b).', tip: 'P = 2(a + b), S = a × b.' },
+        44: { h: 'Kubda 6 ta yoq, 12 ta qirra, 8 ta uch bor. Hajmi V = a×b×c.', tip: 'Kub hajmi a³, toʻla sirti 6a².' },
+        45: { h: 'Oraliqlar soni doim nuqtalar/daraxtlar sonidan 1 taga kam boʻladi (chiziqli joylashuvda).', tip: 'Aylanada oraliq = obyektlar soni.' },
+        46: { h: 'Qoʻshni hadlar orasidagi farq, nisbat yoki berilgan operator qoidasini toping.', tip: 'Birinchi 3-4 hadni tekshirib qonuniyatni aniqlang.' },
+        47: { h: 'Shartlarni jadvalga joylashtirib, imkonsiz variantlarni bittadan chiqarib tashlang.', tip: 'Tarozi/banknota masalasida eng katta qiymatdan boshlang.' },
+        48: { h: 'Ikkala toʻplamga kirgan elementlar ikki marta sanalgan — bir marta ayiring.', tip: '|A ∪ B| = |A| + |B| − |A ∩ B|.' },
+        49: { h: 'Qoʻl berishish va kesmalarda n(n−1)÷2 formulasini qoʻllang.', tip: 'Ehtimollik = qulay / jami holat.' },
+        50: { h: 'Oʻrta arifmetik = barcha sonlar yigʻindisi ÷ ularning soni.', tip: 'Yigʻindi = oʻrta arifmetik × soni.' },
+        51: { h: 'Jadval satr va ustunlarini diqqat bilan oʻqib, soʻralgan katakni toping.', tip: 'Jami, farq va oʻsishni alohida tekshiring.' },
+        52: { h: 'Piktogrammada avval afsonaga (1 ta belgi nechaga tengligiga) qarang!', tip: 'Belgilar soni × 1 belgi qiymati.' }
+      };
+
+      const meta = TOPIC_HELP[tNum] || {
+        h: 'Savol shartini boʻlaklarga boʻlib oʻqing, maʼlum sonlarni yozing va qadamma-qadam hisoblang.',
+        tip: 'Yakuniy javobni topgach, shartga qayta qoʻyib tekshiring.'
+      };
+
+      // Contextual refinement based on question text
+      let hint = meta.h;
+      if (/orasida/.test(qL)) hint = 'Chetki ikki sonni sanamang: kattasidan kichigini ayirib, yana 1 ni ayiring.';
+      else if (/foiz|%/.test(qL)) hint = 'Avval 1% (yoki 10%) qiymatini toping, soʻng kerakli foizga koʻpaytiring.';
+      else if (/yaxlit/.test(qL)) hint = 'Talab qilingan xonadan keyingi birinchi raqamga qarang: 5–9 boʻlsa +1.';
+      else if (/ekub/.test(qL)) hint = 'Sonlarni tub koʻpaytuvchilarga ajratib, faqat umumiy koʻpaytuvchilarini oling.';
+      else if (/ekuk/.test(qL)) hint = 'Har ikki son ham boʻlinadigan eng kichik musbat sonni toping.';
+      else if (/perimetr/.test(qL)) hint = 'Shaklning barcha tashqi tomonlari uzunligini qoʻshib chiqing.';
+      else if (/yuza/.test(qL)) hint = 'Tomonlarni bir xil birlikka keltirib, yuza formulasini qoʻllang (S = a × b).';
+      else if (/soat|daqiqa|minut/.test(qL)) hint = '1 soat = 60 daqiqa ekanligini eslab, soat va daqiqani alohida hisoblang.';
+      else if (/tezlik|km\/soat|uchrash/.test(qL)) hint = 'Qarama-qarshi harakatda tezliklar qoʻshiladi, bir yoʻnalishda ayiriladi (S = v × t).';
+
+      // Build thorough multi-step worked solution
+      const steps = [];
+      if (t) {
+        steps.push(`Mavzu boʻyicha yondashuv (${t.num}-mavzu): shartdagi asosiy maʼlumotlarni ajratib olamiz${nums.length ? ` (berilgan sonlar: ${nums.join(', ')})` : ''}.`);
+      } else {
+        steps.push(`Savol shartini tahlil qilamiz${nums.length ? ` (berilgan sonlar: ${nums.join(', ')})` : ''}.`);
+      }
+
+      if (arith) {
+        steps.push(`Ifodani amallar tartibiga koʻra hisoblaymiz: ${arith.expr} = ${arith.val}.`);
+      } else if (/orasida/.test(qL) && nums.length >= 2) {
+        const x = Number(nums[0].replace(',', '.')), y = Number(nums[1].replace(',', '.'));
+        if (Number.isFinite(x) && Number.isFinite(y) && y > x) {
+          steps.push(`Oraliqdagi farq: ${y} − ${x} = ${y - x}.`);
+          steps.push(`Chetki sonlarni kiritmaymiz: ${y - x} − 1 = ${y - x - 1}.`);
+        }
+      } else if (/perimetr/.test(qL) && nums.length >= 2) {
+        const l = Number(nums[0].replace(',', '.')), w = Number(nums[1].replace(',', '.'));
+        if (Number.isFinite(l) && Number.isFinite(w)) {
+          steps.push(`Perimetr formulasi: P = 2 × (${l} + ${w}) = 2 × ${l + w} = ${2 * (l + w)}.`);
+        }
+      } else if (/yuza/.test(qL) && nums.length >= 2) {
+        const l = Number(nums[0].replace(',', '.')), w = Number(nums[1].replace(',', '.'));
+        if (Number.isFinite(l) && Number.isFinite(w)) {
+          steps.push(`Yuza formulasi: S = ${l} × ${w} = ${l * w}.`);
+        }
+      } else {
+        steps.push(`Kerakli qoidani qoʻllaymiz: ${meta.tip}`);
+      }
+
+      if (Array.isArray(options) && options.length >= 2 && options.includes(ans)) {
+        const idx = options.indexOf(ans);
+        const letter = ['A','B','C','D','E'][idx] || '';
+        steps.push(`Natijani variantlar bilan tekshiramiz: toʻgʻri javob ${letter ? letter + ') ' : ''}${ans}.`);
+      } else {
+        steps.push(`Yakuniy tekshirilgan javob: ${ans}.`);
+      }
+
+      return { hint, steps, tip: meta.tip };
+    }
+
+    function getQuestionOverride(origId) {
+      return (state.customQuestions || []).find(cq => cq.overrideId === origId && !cq.deleted) || null;
+    }
+    async function pushQuestionsSnapshotToCloud() {
+      const url = (document.getElementById('cloudUrlInput')?.value || state.cloudUrl || DEFAULT_CLOUD_URL || '').trim();
+      if (!url || !url.startsWith('https://')) return;
+      try {
+        const payload = {
+          updatedAt: Date.now(),
+          customQuestions: (state.customQuestions || []).map(cq => ({
+            id: cq.id,
+            topic: cq.topic,
+            diff: Number(cq.diff),
+            subtype: cq.subtype || 'Qoʻshimcha test (Word)',
+            question: cq.question,
+            options: cq.options,
+            answer: cq.answer,
+            hint: cq.hint || '',
+            steps: Array.isArray(cq.steps) ? cq.steps : [],
+            trap: cq.trap || '',
+            tip: cq.tip || '',
+            ...(cq.overrideId ? { overrideId: cq.overrideId } : {}),
+            ...(cq.deleted ? { deleted: true } : {}),
+            ...(cq.image ? { image: cq.image } : {})
+          }))
+        };
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          const b = document.getElementById('cloudStatusBadge');
+          if (b) b.textContent = `Saqlandi (${payload.customQuestions.length})`;
+        }
+      } catch (e) {}
+    }
+
+    function isQuestionDeleted(origId) {
+      return (state.customQuestions || []).some(cq => cq.overrideId === origId && cq.deleted === true);
+    }
+    let _editImgData = '';
+    function setEditImgPreview(val) {
+      _editImgData = val || '';
+      const wrap = document.getElementById('editQImgPreviewWrap');
+      const img = document.getElementById('editQImgPreview');
+      const btn = document.getElementById('btnRemoveEditImg');
+      if (!wrap || !img || !btn) return;
+      if (_editImgData) {
+        img.src = _editImgData;
+        wrap.classList.remove('hidden');
+        btn.classList.remove('hidden');
+      } else {
+        img.src = '';
+        wrap.classList.add('hidden');
+        btn.classList.add('hidden');
+      }
+    }
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Rasm oʻqilmadi'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve(String(reader.result || ''));
+          img.onload = () => {
+            const maxW = 900;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            const ctx = cv.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(cv.toDataURL('image/jpeg', 0.78));
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    let _editingCtx = null; // { mode: 'custom'|'override', id, topic, diff, subtype }
+    function openEditQuestionModal(qObj, isCustom = false) {
+      const m = document.getElementById('modalEditQuestion');
+      if (!m) return;
+      _editingCtx = {
+        mode: isCustom ? 'custom' : 'override',
+        id: qObj.id,
+        topic: qObj.topic,
+        diff: Number(qObj.diff || 1),
+        subtype: qObj.subtype || 'Tahrirlangan savol'
+      };
+      const t = TOPICS.find(x => x.id === qObj.topic);
+      const dLbl = qObj.diff === 1 ? 'A · Oson' : qObj.diff === 2 ? 'B · Oʻrtacha' : qObj.diff === 3 ? 'C · Qiyin' : 'Test (15 talik)';
+      document.getElementById('editQMeta').textContent = `${t ? t.num + '-mavzu' : qObj.topic} · ${dLbl}`;
+      document.getElementById('editQText').value = qObj.question || '';
+      const opts = Array.isArray(qObj.options) ? qObj.options.slice(0, 5) : [];
+      while (opts.length < 5) opts.push('');
+      ['A','B','C','D','E'].forEach((L, i) => {
+        const el = document.getElementById('editOpt' + L);
+        if (el) el.value = opts[i] || '';
+      });
+      const ansIdx = Math.max(0, opts.indexOf(String(qObj.answer)));
+      document.getElementById('editCorrectLetter').value = ['A','B','C','D','E'][ansIdx] || 'A';
+      document.getElementById('editQHint').value = qObj.hint || '';
+      document.getElementById('editQSteps').value = Array.isArray(qObj.steps) ? qObj.steps.join('\n') : '';
+      const curImg = qObj.image || '';
+      const urlInp = document.getElementById('editQImgUrl');
+      if (urlInp) urlInp.value = /^https?:\/\//i.test(curImg) ? curImg : '';
+      const fileInp = document.getElementById('editQImgFile');
+      if (fileInp) fileInp.value = '';
+      setEditImgPreview(curImg);
+      m.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeEditQuestionModal() {
+      const m = document.getElementById('modalEditQuestion');
+      if (m) m.classList.add('hidden');
+      _editingCtx = null;
+    }
+
+    function saveEditedQuestion() {
+      if (!_editingCtx) return;
+      const question = document.getElementById('editQText').value.trim();
+      if (!question) { showToast('Savol matnini kiriting!'); return; }
+      const opts = ['A','B','C','D','E'].map(L => document.getElementById('editOpt' + L).value.trim());
+      if (opts.filter(Boolean).length < 2) { showToast('Kamida 2 ta variant kiriting!'); return; }
+      const finalOpts = opts.map((v, i) => v || `Variant ${i + 1}`);
+      const cIdx = ['A','B','C','D','E'].indexOf(document.getElementById('editCorrectLetter').value);
+      const answer = finalOpts[cIdx >= 0 ? cIdx : 0];
+      const hint = document.getElementById('editQHint').value.trim();
+      const steps = document.getElementById('editQSteps').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const auto = { tip: '' };
+
+      if (_editingCtx.mode === 'custom') {
+        const idx = (state.customQuestions || []).findIndex(x => x.id === _editingCtx.id);
+        if (idx >= 0) {
+          const imgUrlRaw = (document.getElementById('editQImgUrl').value || '').trim();
+          const finalImg = _editImgData || imgUrlRaw || '';
+          state.customQuestions[idx] = {
+            ...state.customQuestions[idx],
+            question, options: finalOpts, answer, hint, steps, tip: state.customQuestions[idx].tip || '',
+            image: finalImg,
+            updatedAt: Date.now()
+          };
+        }
+      } else {
+        const origId = _editingCtx.id;
+        const existIdx = (state.customQuestions || []).findIndex(x => x.overrideId === origId);
+        const imgUrlRaw = (document.getElementById('editQImgUrl').value || '').trim();
+        const finalImg = _editImgData || imgUrlRaw || '';
+        const rec = {
+          id: existIdx >= 0 ? state.customQuestions[existIdx].id : ('ov_' + origId),
+          overrideId: origId,
+          topic: _editingCtx.topic,
+          diff: _editingCtx.diff,
+          subtype: _editingCtx.subtype,
+          question, options: finalOpts, answer, hint, steps, tip: auto.tip,
+          image: finalImg,
+          updatedAt: Date.now()
+        };
+        if (existIdx >= 0) state.customQuestions[existIdx] = rec;
+        else state.customQuestions.push(rec);
+      }
+
+      saveState();
+      updateHeaderAndStats();
+      renderQuestionBank();
+      renderAdminPanel();
+      closeEditQuestionModal();
+      showToast('Savol saqlandi!');
+    }
+
+    let _wordImagesMap = {};
+    function compressDataUrl(dataUrl) {
+      return new Promise((resolve) => {
+        if (!dataUrl || !dataUrl.startsWith('data:image')) return resolve(dataUrl || '');
+        const img = new Image();
+        img.onerror = () => resolve(dataUrl);
+        img.onload = () => {
+          const maxW = 900;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          const ctx = cv.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(cv.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    function splitWordIntoQuestionBlocks(rawText) {
       const text = String(rawText || '').replace(/\r/g, '').trim();
       if (!text) return [];
-      const blocks = text.split(/(?=^\s*(?:Savol\s*:|\d+[\).]\s+))/gim).map(b => b.trim()).filter(Boolean);
+
+      // Normalize inline options: e.g. "A) 12  B) 15  C) 18" -> separate lines
+      // Also split question headers when glued onto the same line.
+      const lines = text.split('\n');
+      const blocks = [];
+      let cur = [];
+      let hasSeenOpt = false;
+      let inSolution = false;
+
+      const isQuestionHeader = (ln) => {
+        const s = ln.trim();
+        if (!s) return false;
+        if (/^(?:Savol(?:\s*#?\d+)?|№\s*\d+|#\s*\d+|\d+\s*-\s*savol)\s*[:.\-\)]?/i.test(s)) return true;
+        if (/^\d{1,4}\s*[\.\)]\s*\S/.test(s)) return true;
+        return false;
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const rawLn = lines[i];
+        const s = rawLn.trim();
+
+        if (!s) {
+          // Blank line separates unnumbered questions if we already collected options
+          if (hasSeenOpt && cur.length > 0) {
+            blocks.push(cur.join('\n').trim());
+            cur = [];
+            hasSeenOpt = false;
+            inSolution = false;
+          }
+          continue;
+        }
+
+        const isSolOrMeta = /^(?:Yechim|Ishlanishi|Izoh|Maslahat|Yordam|Qoida|Eslab\s+qoling|Tuzoq|Xato|Toʻgʻri\s+javob|To'g'ri\s+javob|Javob)\s*[:\-]/i.test(s);
+        if (isSolOrMeta) inSolution = true;
+
+        // Start a new block on question header if current block already has content
+        if (isQuestionHeader(s) && cur.length > 0 && (hasSeenOpt || !inSolution)) {
+          blocks.push(cur.join('\n').trim());
+          cur = [];
+          hasSeenOpt = false;
+          inSolution = false;
+        }
+
+        // If a new question sentence starts right after options + Javob (without numbering)
+        if (!isSolOrMeta && inSolution && hasSeenOpt && !/^(?:[\*\+✓]?\s*[A-Ea-e]\s*[\)\.:]|\[RASM_\d+\]|Rasm\s*:)/i.test(s)) {
+          // Peek: if next non-empty line is an option, treat this as the next question!
+          let nextNonEmpty = '';
+          for (let j = i + 1; j < lines.length; j++) {
+            if (lines[j].trim()) { nextNonEmpty = lines[j].trim(); break; }
+          }
+          if (/^(?:[\*\+✓]?\s*[A-Ea-e]\s*[\)\.:]|\[RASM_\d+\])/i.test(nextNonEmpty)) {
+            blocks.push(cur.join('\n').trim());
+            cur = [];
+            hasSeenOpt = false;
+            inSolution = false;
+          }
+        }
+
+        // Expand inline options like "A) 10   B) 20   C) 30   D) 40"
+        const inlineOptCheck = s.match(/(?:^|\s)[\*\+✓]?\s*[A-Ea-e]\s*[\)\.:]/g);
+        if (inlineOptCheck && inlineOptCheck.length >= 2) {
+          const expanded = s.replace(/\s+(?=[\*\+✓]?\s*[A-Ea-e]\s*[\)\.:]\s*\S)/g, '\n');
+          expanded.split('\n').forEach(part => {
+            const p = part.trim();
+            if (!p) return;
+            if (/^[\*\+✓]?\s*[A-Ea-e]\s*[\)\.:]/i.test(p)) hasSeenOpt = true;
+            cur.push(p);
+          });
+          continue;
+        }
+
+        if (/^[\*\+✓]?\s*[A-Ea-e]\s*[\)\.:]/i.test(s)) hasSeenOpt = true;
+        cur.push(s);
+      }
+      if (cur.length > 0) blocks.push(cur.join('\n').trim());
+      return blocks.filter(Boolean);
+    }
+
+    function parseWordQuestionsText(rawText, topicId, diff, imagesMap = {}) {
+      const blocks = splitWordIntoQuestionBlocks(rawText);
       const parsed = [];
       blocks.forEach(block => {
         const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
-        let qLines = [], optsMap = {}, ansRaw = '', solLines = [], hint = '', tip = '', trap = '';
+        let qLines = [], optsMap = {}, ansRaw = '', markedAnsLetter = '', solLines = [], hint = '', tip = '', trap = '', qImage = '';
         let section = 'q';
         lines.forEach(line => {
-          const optMatch = line.match(/^([A-Ea-e])[\).:]\s*(.+)$/);
+          const imgTokenMatch = line.match(/\[RASM_(\d+)\]/i);
+          if (imgTokenMatch) {
+            const key = 'RASM_' + imgTokenMatch[1];
+            if (!qImage && imagesMap[key]) qImage = imagesMap[key];
+            line = line.replace(/\[RASM_\d+\]/gi, '').trim();
+            if (!line) return;
+          }
+          const imgUrlMatch = line.match(/^Rasm\s*[:\-]\s*(https?:\/\/\S+)/i);
+          if (imgUrlMatch) { if (!qImage) qImage = imgUrlMatch[1].trim(); return; }
+
+          const optMatch = line.match(/^([\*\+✓])?\s*([A-Ea-e])\s*([\)\.:])(\*)?\s*(.+)$/);
           const ansMatch = line.match(/^(?:Toʻgʻri\s+javob|To'g'ri\s+javob|Javob)\s*[:\-]\s*(.+)$/i);
           const solMatch = line.match(/^(?:Yechim|Ishlanishi|Izoh)\s*[:\-]\s*(.+)$/i);
           const hintMatch = line.match(/^(?:Maslahat|Yordam)\s*[:\-]\s*(.+)$/i);
           const tipMatch = line.match(/^(?:Qoida|Eslab\s+qoling)\s*[:\-]\s*(.+)$/i);
           const trapMatch = line.match(/^(?:Tuzoq|Xato)\s*[:\-]\s*(.+)$/i);
-          if (optMatch) { optsMap[optMatch[1].toUpperCase()] = optMatch[2].trim(); section = 'opt'; }
+          if (optMatch) {
+            const L = optMatch[2].toUpperCase();
+            if (optMatch[1] || optMatch[4]) markedAnsLetter = L;
+            optsMap[L] = optMatch[5].trim();
+            section = 'opt';
+          }
           else if (ansMatch) { ansRaw = ansMatch[1].trim(); section = 'ans'; }
           else if (solMatch) { solLines.push(solMatch[1].trim()); section = 'sol'; }
           else if (hintMatch) { hint = hintMatch[1].trim(); section = 'hint'; }
@@ -4520,28 +6523,75 @@
           else if (section === 'hint') hint = (hint ? hint + ' ' : '') + line;
           else if (section === 'tip') tip = (tip ? tip + ' ' : '') + line;
           else if (section === 'trap') trap = (trap ? trap + ' ' : '') + line;
-          else qLines.push(line.replace(/^(?:Savol\s*:\s*|\d+[\).]\s*)/i, ''));
+          else {
+            const cleanedQ = line.replace(/^(?:Savol(?:\s*#?\d+)?|№\s*\d+|#\s*\d+|\d+\s*-\s*savol)\s*[:.\-\)]?\s*/i, '')
+                                 .replace(/^\d{1,4}\s*[\.\)]\s*/, '');
+            if (cleanedQ) qLines.push(cleanedQ);
+          }
         });
         const question = qLines.join(' ').trim();
         const optVals = ['A','B','C','D','E'].map(k => optsMap[k]).filter(Boolean);
         if (!question || optVals.length < 2) return;
         let answer = optVals[0];
-        const lm = ansRaw.match(/^([A-Ea-e])\b/);
-        if (lm && optsMap[lm[1].toUpperCase()]) answer = optsMap[lm[1].toUpperCase()];
-        else if (optVals.includes(ansRaw)) answer = ansRaw;
+        if (markedAnsLetter && optsMap[markedAnsLetter]) {
+          answer = optsMap[markedAnsLetter];
+        } else {
+          const lm = ansRaw.match(/^([A-Ea-e])\b/);
+          if (lm && optsMap[lm[1].toUpperCase()]) answer = optsMap[lm[1].toUpperCase()];
+          else if (optVals.includes(ansRaw)) answer = ansRaw;
+        }
         while (optVals.length < 5) optVals.push(`Variant ${optVals.length + 1}`);
         parsed.push({
           id: 'w_' + Date.now() + '_' + Math.floor(Math.random() * 10000) + '_' + parsed.length,
           topic: topicId, diff: Number(diff),
           subtype: 'Qoʻshimcha test (Word)',
           question, options: optVals.slice(0, 5), answer,
-          hint: hint || 'Savol shartini diqqat bilan oʻqing.',
-          steps: solLines.length ? solLines : [`Toʻgʻri javob: ${answer}.`],
+          hint: hint || '',
+          steps: solLines.length ? solLines : [],
           trap: trap || '',
-          tip: tip || 'Word orqali qoʻshilgan test.'
+          tip: tip || '',
+          ...(qImage ? { image: qImage } : {})
         });
       });
       return parsed;
+    }
+
+    function renderWordPreview() {
+      const wrap = document.getElementById('wordPreviewList');
+      const statusEl = document.getElementById('wordImportStatus');
+      const txtEl = document.getElementById('adminWordText');
+      if (!wrap || !txtEl) return;
+      const raw = txtEl.value.trim();
+      if (!raw) {
+        wrap.innerHTML = '';
+        wrap.classList.add('hidden');
+        return;
+      }
+      const tid = document.getElementById('adminTopicSel').value;
+      const diff = document.getElementById('adminDiffSel').value;
+      const list = parseWordQuestionsText(raw, tid, diff, _wordImagesMap);
+      if (!list.length) {
+        wrap.innerHTML = '';
+        wrap.classList.add('hidden');
+        return;
+      }
+      const imgCnt = list.filter(x => x.image).length;
+      if (statusEl) {
+        statusEl.classList.remove('hidden');
+        statusEl.textContent = `✓ Avtomatik ajratildi: ${list.length} ta savol${imgCnt ? ` · ${imgCnt} ta rasm` : ''}`;
+      }
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = list.slice(0, 30).map((q, i) => `
+        <div class="rounded-lg border border-blue-200 bg-white p-2 text-[11px] space-y-0.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-extrabold text-blue-700">#${i + 1}-savol</span>
+            <span class="text-[10px] font-bold text-emerald-700">Javob: ${q.answer}${q.image ? ' · Rasm ✓' : ''}</span>
+          </div>
+          <div class="text-slate-900 font-semibold leading-snug">${q.question}</div>
+          ${q.image ? `<img src="${q.image}" alt="" class="max-h-20 rounded border border-slate-200 object-contain" />` : ''}
+          <div class="text-[10px] text-slate-500 truncate">${q.options.map((o, idx) => `${['A','B','C','D','E'][idx]}) ${o}`).join('  ·  ')}</div>
+        </div>
+      `).join('') + (list.length > 30 ? `<div class="text-[10px] text-center text-slate-500">... va yana ${list.length - 30} ta savol</div>` : '');
     }
 
     function renderStudentsAdminList() {
@@ -4588,11 +6638,12 @@
     }
 
     function renderAdminPanel() {
+      applyScoreRulesUI();
       renderAdminSuggestions(true);
       renderStudentsAdminList();
       fetchStudentsFromCloud().then(() => renderStudentsAdminList());
       document.getElementById('cloudUrlInput').value = state.cloudUrl || '';
-      const list = state.customQuestions || [];
+      const list = (state.customQuestions || []).filter(x => !x.deleted);
       document.getElementById('customCountBadge').textContent = `${list.length} ta`;
       const wrap = document.getElementById('adminCustomList');
       if (!list.length) {
@@ -4609,17 +6660,28 @@
               <div class="text-[10px] text-slate-500 flex flex-wrap gap-x-2">
                 <span class="text-emerald-700 font-bold">Javob: ${cq.answer}</span>
                 <span class="text-amber-700 font-semibold">Yordam: ${cq.hint ? '✓' : '—'}</span>
-                <span class="text-blue-700 font-semibold">Ishlanishi: ${stepCount} qadam</span>
+                <span class="text-blue-700 font-semibold">Ishlanishi: ${stepCount} qadam</span>${cq.image ? ` <span class="text-purple-700 font-semibold">· Rasm ✓</span>` : ''}
               </div>
             </div>
-            <button type="button" data-del-cq="${cq.id}" class="text-rose-500 hover:text-rose-700 font-bold shrink-0 px-1 text-sm">×</button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-edit-cq="${cq.id}" class="px-1.5 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[10px]">Tahrirlash</button>
+              <button type="button" data-del-cq="${cq.id}" class="text-rose-500 hover:text-rose-700 font-bold px-1 text-sm">×</button>
+            </div>
           </div>
         `;
       }).join('');
-      wrap.querySelectorAll('button[data-del-cq]').forEach(btn => {
+      wrap.querySelectorAll('button[data-edit-cq]').forEach(btn => {
         btn.addEventListener('click', () => {
+          const item = (state.customQuestions || []).find(x => x.id === btn.dataset.editCq);
+          if (item) openEditQuestionModal(item, true);
+        });
+      });
+      wrap.querySelectorAll('button[data-del-cq]').forEach(btn => {
+        btn.addEventListener('click', async () => {
           state.customQuestions = state.customQuestions.filter(x => x.id !== btn.dataset.delCq);
-          saveState(); updateHeaderAndStats(); renderAdminPanel();
+          saveState(); updateHeaderAndStats(); renderQuestionBank(); renderAdminPanel();
+          showToast('Savol oʻchirildi');
+          await pushQuestionsSnapshotToCloud();
         });
       });
     }
@@ -4627,6 +6689,37 @@
     // =========================================================================
     // 11. EVENT LISTENERS
     // =========================================================================
+    document.getElementById('adminWordText').addEventListener('input', renderWordPreview);
+    document.getElementById('adminTopicSel').addEventListener('change', renderWordPreview);
+    document.getElementById('adminDiffSel').addEventListener('change', renderWordPreview);
+    document.getElementById('btnCloseEditQ').addEventListener('click', closeEditQuestionModal);
+    document.getElementById('btnCancelEditQ').addEventListener('click', closeEditQuestionModal);
+    document.getElementById('btnSaveEditQ').addEventListener('click', saveEditedQuestion);
+    const _btnSaveScore = document.getElementById('btnSaveScoreRules');
+    if (_btnSaveScore) _btnSaveScore.addEventListener('click', saveScoreRulesToCloud);
+    loadScoreRulesFromCloud();
+    document.getElementById('editQImgFile').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      try {
+        const dataUrl = await compressImageFile(f);
+        document.getElementById('editQImgUrl').value = '';
+        setEditImgPreview(dataUrl);
+        showToast('Rasm yuklandi va siqildi!');
+      } catch (err) {
+        showToast('Rasmni yuklashda xatolik: ' + err.message);
+      }
+    });
+    document.getElementById('editQImgUrl').addEventListener('input', (e) => {
+      const v = e.target.value.trim();
+      if (/^https?:\/\//i.test(v)) setEditImgPreview(v);
+      else if (!v && !_editImgData.startsWith('data:')) setEditImgPreview('');
+    });
+    document.getElementById('btnRemoveEditImg').addEventListener('click', () => {
+      document.getElementById('editQImgFile').value = '';
+      document.getElementById('editQImgUrl').value = '';
+      setEditImgPreview('');
+    });
     document.getElementById('btnLogoHome').addEventListener('click', () => switchView('dashboard'));
     document.getElementById('btnBackToMap').addEventListener('click', () => switchView('dashboard'));
     document.getElementById('btnStartMixedExam').addEventListener('click', openMixedExam);
@@ -4845,20 +6938,95 @@
     document.getElementById('tabTeacherAdmin').addEventListener('click', () => switchTeacherTab('admin'));
     document.getElementById('bankTopicSel').addEventListener('change', renderQuestionBank);
     document.getElementById('bankDiffSel').addEventListener('change', renderQuestionBank);
-    document.getElementById('bankPageSel').addEventListener('change', renderQuestionBank);
+    const _bankSearchEl = document.getElementById('bankSearchInp');
+    if (_bankSearchEl) _bankSearchEl.addEventListener('input', renderQuestionBank);
+    const _bankScopeEl = document.getElementById('bankSearchScope');
+    if (_bankScopeEl) _bankScopeEl.addEventListener('change', renderQuestionBank);
+    const _bankClearSearchEl = document.getElementById('btnClearBankSearch');
+    if (_bankClearSearchEl) _bankClearSearchEl.addEventListener('click', () => {
+      document.getElementById('bankSearchInp').value = '';
+      renderQuestionBank();
+    });
+    const _togCountsEl = document.getElementById('btnToggleAllCounts');
+    if (_togCountsEl) _togCountsEl.addEventListener('click', () => {
+      _showAllTopicCounts = !_showAllTopicCounts;
+      renderBankTopicCountsGrid(document.getElementById('bankTopicSel').value || 't1');
+    });
+    const _clearTopicBtn = document.getElementById('btnClearBankTopic');
+    if (_clearTopicBtn) _clearTopicBtn.addEventListener('click', async () => {
+      const tid = document.getElementById('bankTopicSel').value || 't1';
+      const diff = Number(document.getElementById('bankDiffSel').value || 1);
+      const cnt = getCustomPool(tid, diff).length;
+      if (!cnt) { showToast('Bu mavzu allaqachon boʻsh!'); return; }
+      if (!_clearTopicBtn.dataset.armed) {
+        _clearTopicBtn.dataset.armed = '1';
+        _clearTopicBtn.textContent = `Tasdiqlash (${cnt} ta)`;
+        _clearTopicBtn.className = 'px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold';
+        setTimeout(() => {
+          if (_clearTopicBtn.dataset.armed) {
+            delete _clearTopicBtn.dataset.armed;
+            _clearTopicBtn.textContent = 'Mavzuni tozalash';
+            _clearTopicBtn.className = 'px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[10px] font-bold';
+          }
+        }, 4000);
+        return;
+      }
+      delete _clearTopicBtn.dataset.armed;
+      _clearTopicBtn.textContent = 'Mavzuni tozalash';
+      _clearTopicBtn.className = 'px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[10px] font-bold';
+      state.customQuestions = (state.customQuestions || []).filter(x => !(x.topic === tid && Number(x.diff) === diff));
+      saveState(); updateHeaderAndStats(); renderQuestionBank(); renderAdminPanel();
+      showToast(`${cnt} ta savol oʻchirildi`);
+      await pushQuestionsSnapshotToCloud();
+    });
 
     document.getElementById('adminWordFile').addEventListener('change', async (e) => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
       document.getElementById('wordFileLabel').textContent = f.name;
+      const statusEl = document.getElementById('wordImportStatus');
+      _wordImagesMap = {};
       try {
+        let extractedText = '';
+        let imgCount = 0;
         if (f.name.toLowerCase().endsWith('.docx') && window.mammoth) {
-          const res = await window.mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() });
-          document.getElementById('adminWordText').value = res.value.trim();
+          const buf = await f.arrayBuffer();
+          if (typeof window.mammoth.convertToHtml === 'function') {
+            const htmlRes = await window.mammoth.convertToHtml({ arrayBuffer: buf });
+            const doc = new DOMParser().parseFromString(htmlRes.value || '', 'text/html');
+            const imgs = Array.from(doc.querySelectorAll('img'));
+            for (let i = 0; i < imgs.length; i++) {
+              const rawSrc = imgs[i].getAttribute('src') || '';
+              if (rawSrc) {
+                imgCount++;
+                const key = 'RASM_' + imgCount;
+                _wordImagesMap[key] = rawSrc.startsWith('data:image') ? await compressDataUrl(rawSrc) : rawSrc;
+                const token = doc.createTextNode(`\n[${key}]\n`);
+                imgs[i].replaceWith(token);
+              }
+            }
+            doc.querySelectorAll('br').forEach(br => br.replaceWith(doc.createTextNode('\n')));
+            doc.querySelectorAll('p, li, tr, h1, h2, h3, h4, div').forEach(el => {
+              el.appendChild(doc.createTextNode('\n'));
+            });
+            extractedText = (doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+          } else {
+            const res = await window.mammoth.extractRawText({ arrayBuffer: buf });
+            extractedText = (res.value || '').trim();
+          }
         } else {
-          document.getElementById('adminWordText').value = (await f.text()).trim();
+          extractedText = (await f.text()).trim();
         }
-        showToast('Fayl oʻqildi! «Savollarni bazaga qoʻshish»ni bosing.');
-      } catch (err) { showToast('Faylni oʻqishda xatolik'); }
+        document.getElementById('adminWordText').value = extractedText;
+        const previewParsed = parseWordQuestionsText(extractedText, document.getElementById('adminTopicSel').value, document.getElementById('adminDiffSel').value, _wordImagesMap);
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.textContent = `✓ ${previewParsed.length} ta savol${imgCount ? ` · ${imgCount} ta rasm` : ''} topildi.`;
+        }
+        renderWordPreview(); showToast(`${previewParsed.length} ta savol${imgCount ? ` va ${imgCount} ta rasm` : ''} oʻqildi!`);
+      } catch (err) {
+        if (statusEl) statusEl.classList.add('hidden');
+        showToast('Faylni oʻqishda xatolik');
+      }
       e.target.value = '';
     });
 
@@ -4876,7 +7044,7 @@
         'Yechim: Soʻngra qoʻshamiz: 60 + 12 = 72.',
         'Qoida: Qavs boʻlmasa koʻpaytirish qoʻshishdan oldin bajariladi.'
       ].join('\n');
-      showToast('Namuna yuklandi!');
+      renderWordPreview(); showToast('Namuna yuklandi!');
     });
 
     function mergeStudentsByLogin(existingArr, incomingArr) {
@@ -4923,10 +7091,13 @@
             question: cq.question,
             options: cq.options,
             answer: cq.answer,
-            hint: cq.hint || 'Savol shartini diqqat bilan oʻqing.',
-            steps: Array.isArray(cq.steps) ? cq.steps : [`Toʻgʻri javob: ${cq.answer}.`],
+            hint: cq.hint || '',
+            steps: Array.isArray(cq.steps) ? cq.steps : [],
             trap: cq.trap || '',
-            tip: cq.tip || 'Word orqali qoʻshilgan test.'
+            tip: cq.tip || 'Word orqali qoʻshilgan test.',
+            ...(cq.overrideId ? { overrideId: cq.overrideId } : {}),
+            ...(cq.deleted ? { deleted: true } : {}),
+            ...(cq.image ? { image: cq.image } : {})
           }))
         };
         const r = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
@@ -4942,11 +7113,17 @@
     }
 
     document.getElementById('btnParseAndAddWord').addEventListener('click', async () => {
-      const added = parseWordQuestionsText(document.getElementById('adminWordText').value, document.getElementById('adminTopicSel').value, document.getElementById('adminDiffSel').value);
+      const added = parseWordQuestionsText(document.getElementById('adminWordText').value, document.getElementById('adminTopicSel').value, document.getElementById('adminDiffSel').value, _wordImagesMap);
       if (!added.length) { showToast('Savol topilmadi — formatni tekshiring!'); return; }
+      const addTid = document.getElementById('adminTopicSel').value;
+      const addDiff = document.getElementById('adminDiffSel').value;
       state.customQuestions = mergeQuestionsById(state.customQuestions, added);
-      saveState(); updateHeaderAndStats(); renderAdminPanel();
+      document.getElementById('bankTopicSel').value = addTid;
+      document.getElementById('bankDiffSel').value = addDiff;
+      saveState(); updateHeaderAndStats(); renderQuestionBank(); renderAdminPanel();
       document.getElementById('adminWordText').value = '';
+      const _wp = document.getElementById('wordPreviewList'); if (_wp) { _wp.innerHTML = ''; _wp.classList.add('hidden'); }
+      const _ws = document.getElementById('wordImportStatus'); if (_ws) { _ws.classList.add('hidden'); }
       showToast(`${added.length} ta yangi test qoʻshildi (eskilar saqlandi)!`);
       // Auto-sync merged list to cloud without touching student progress
       const url = document.getElementById('cloudUrlInput').value.trim() || state.cloudUrl || DEFAULT_CLOUD_URL;
@@ -5031,6 +7208,7 @@
       state.hintCount = 0;
       state.solutionViews = 0;
       state.totalTimeSec = 0;
+      state.totalGiven = 0;
       state.activityLog = [];
       TOPICS.forEach(t => { state.topics[t.id] = defaultTopicState(); });
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
